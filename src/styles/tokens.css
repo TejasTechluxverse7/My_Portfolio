@@ -1,10 +1,10 @@
 /* ==========================================================================
-   DESIGN TOKENS — Hardware Meets AI Lab
-   8px spacing grid · Dark-first surfaces · Live 4-accent theme system
+   DESIGN TOKENS — Three-Pillar Engineering Lab
+   AI/ML = Violet · Wireless = Cyan · Semiconductors = Amber / Silicon-Gold
+   8px spacing grid · Dark-first surfaces · Light mode + pillar tinting
    ========================================================================== */
 
 :root {
-  /* Typography */
   --font-display: 'Space Grotesk', 'Sora', system-ui, sans-serif;
   --font-heading: 'Sora', 'Space Grotesk', system-ui, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
@@ -15,44 +15,38 @@
   --space-2: 16px;
   --space-3: 24px;
   --space-4: 32px;
-  --space-5: 40px;
   --space-6: 48px;
   --space-8: 64px;
   --space-10: 80px;
-  --space-12: 96px;
 
-  /* Radii */
+  /* Radii & Motion */
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
   --radius-pill: 9999px;
-
-  /* Motion Curves */
   --ease-lab: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
-  --duration-fast: 180ms;
   --duration-base: 340ms;
-  --duration-slow: 700ms;
 
-  /* Default Dark Theme Surfaces */
+  /* Dark-First Surfaces */
   --bg-rgb: 6 9 17;
   --surface-rgb: 13 20 36;
   --surface-elevated-rgb: 19 29 51;
   --text-rgb: 238 244 255;
   --muted-rgb: 148 163 184;
-  --border-alpha: 0.14;
-  --glass-bg: rgba(13, 20, 36, 0.62);
-  --glass-bg-strong: rgba(10, 15, 29, 0.84);
+  --glass-bg: rgba(13, 20, 36, 0.65);
+  --glass-bg-strong: rgba(10, 15, 29, 0.86);
   --glass-border: rgba(255, 255, 255, 0.11);
   --shadow-card: 0 20px 50px -15px rgba(2, 6, 23, 0.68);
   --grid-line: rgba(148, 163, 184, 0.065);
 
-  /* Default Accent: Cyan */
+  /* Dedicated Pillar RGB Tokens (Always available for per-pillar tinting) */
+  --violet-rgb: 168 85 247;
+  --cyan-rgb: 34 211 238;
+  --amber-rgb: 245 158 11;
+
+  /* Active Accent */
   --accent-rgb: 34 211 238;
   --accent-2-rgb: 168 85 247;
-  --accent-hex: #22d3ee;
-  --accent-2-hex: #a855f7;
 }
 
 html[data-theme='light'] {
@@ -61,63 +55,50 @@ html[data-theme='light'] {
   --surface-elevated-rgb: 234 240 249;
   --text-rgb: 15 23 42;
   --muted-rgb: 71 85 105;
-  --border-alpha: 0.12;
-  --glass-bg: rgba(255, 255, 255, 0.78);
-  --glass-bg-strong: rgba(248, 250, 252, 0.92);
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --glass-bg-strong: rgba(248, 250, 252, 0.94);
   --glass-border: rgba(15, 23, 42, 0.11);
   --shadow-card: 0 18px 42px -14px rgba(15, 23, 42, 0.14);
   --grid-line: rgba(15, 23, 42, 0.06);
+
+  --violet-rgb: 126 34 206;
+  --cyan-rgb: 8 145 178;
+  --amber-rgb: 180 83 9;
 }
 
-/* Live Accent Color Themes */
+/* Pillar / Accent Themes */
 html[data-accent='cyan'] {
   --accent-rgb: 34 211 238;
-  --accent-2-rgb: 99 102 241;
-  --accent-hex: #22d3ee;
-  --accent-2-hex: #6366f1;
+  --accent-2-rgb: 168 85 247;
 }
 html[data-theme='light'][data-accent='cyan'] {
   --accent-rgb: 8 145 178;
-  --accent-2-rgb: 79 70 229;
-  --accent-hex: #0891b2;
-  --accent-2-hex: #4f46e5;
+  --accent-2-rgb: 126 34 206;
 }
 
 html[data-accent='violet'] {
   --accent-rgb: 168 85 247;
-  --accent-2-rgb: 56 189 248;
-  --accent-hex: #a855f7;
-  --accent-2-hex: #38bdf8;
+  --accent-2-rgb: 34 211 238;
 }
 html[data-theme='light'][data-accent='violet'] {
   --accent-rgb: 126 34 206;
-  --accent-2-rgb: 2 132 199;
-  --accent-hex: #7e22ce;
-  --accent-2-hex: #0284c7;
-}
-
-html[data-accent='lime'] {
-  --accent-rgb: 132 204 22;
-  --accent-2-rgb: 20 184 166;
-  --accent-hex: #84cc16;
-  --accent-2-hex: #14b8a6;
-}
-html[data-theme='light'][data-accent='lime'] {
-  --accent-rgb: 77 124 15;
-  --accent-2-rgb: 13 148 136;
-  --accent-hex: #4d7c0f;
-  --accent-2-hex: #0d9488;
+  --accent-2-rgb: 8 145 178;
 }
 
 html[data-accent='amber'] {
   --accent-rgb: 245 158 11;
-  --accent-2-rgb: 244 63 94;
-  --accent-hex: #f59e0b;
-  --accent-2-hex: #f43f5e;
+  --accent-2-rgb: 34 211 238;
 }
 html[data-theme='light'][data-accent='amber'] {
   --accent-rgb: 180 83 9;
-  --accent-2-rgb: 225 29 72;
-  --accent-hex: #b45309;
-  --accent-2-hex: #e11d48;
+  --accent-2-rgb: 8 145 178;
+}
+
+html[data-accent='lime'] {
+  --accent-rgb: 132 204 22;
+  --accent-2-rgb: 34 211 238;
+}
+html[data-theme='light'][data-accent='lime'] {
+  --accent-rgb: 77 124 15;
+  --accent-2-rgb: 8 145 178;
 }

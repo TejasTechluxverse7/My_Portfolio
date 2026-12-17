@@ -6,16 +6,20 @@ import { useInViewActive } from '../../hooks/useGraphicsMode';
 import { SceneErrorBoundary } from '../ui/MotionPrimitives';
 import { content } from '../../data/content';
 
-function GlobeNodes({ onSelectSkill, hoveredSkill, setHoveredSkill }) {
+const PILLAR_COLORS = {
+  violet: '#a855f7',
+  cyan: '#22d3ee',
+  amber: '#f59e0b',
+};
+
+function GlobeNodes({ skillsList, onSelectSkill, hoveredSkill, setHoveredSkill }) {
   const groupRef = useRef(null);
 
-  // Distribute skills evenly on a Fibonacci sphere
   const points = useMemo(() => {
-    const list = content.skills;
-    const n = list.length;
+    const n = skillsList.length;
     const radius = 2.05;
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-    return list.map((skill, i) => {
+    return skillsList.map((skill, i) => {
       const y = 1 - (i / Math.max(n - 1, 1)) * 2;
       const r = Math.sqrt(Math.max(0, 1 - y * y));
       const theta = goldenAngle * i;
@@ -24,7 +28,7 @@ function GlobeNodes({ onSelectSkill, hoveredSkill, setHoveredSkill }) {
         position: [Math.cos(theta) * r * radius, y * radius, Math.sin(theta) * r * radius],
       };
     });
-  }, []);
+  }, [skillsList]);
 
   useFrame((_, delta) => {
     if (groupRef.current && !hoveredSkill) {
@@ -34,7 +38,6 @@ function GlobeNodes({ onSelectSkill, hoveredSkill, setHoveredSkill }) {
 
   return (
     <group ref={groupRef}>
-      {/* Wireframe geodesic core */}
       <mesh>
         <icosahedronGeometry args={[1.65, 2]} />
         <meshBasicMaterial color="#22d3ee" wireframe transparent opacity={0.18} />
@@ -46,15 +49,12 @@ function GlobeNodes({ onSelectSkill, hoveredSkill, setHoveredSkill }) {
 
       {points.map(({ skill, position }) => {
         const isHovered = hoveredSkill?.name === skill.name;
+        const hex = PILLAR_COLORS[skill.color] || '#22d3ee';
         return (
-          <group key={skill.name} position={position}>
+          <group key={`${skill.group}-${skill.name}`} position={position}>
             <mesh>
               <sphereGeometry args={[isHovered ? 0.08 : 0.045, 12, 12]} />
-              <meshStandardMaterial
-                color={isHovered ? '#f59e0b' : '#22d3ee'}
-                emissive={isHovered ? '#f59e0b' : '#22d3ee'}
-                emissiveIntensity={1.6}
-              />
+              <meshStandardMaterial color={hex} emissive={hex} emissiveIntensity={1.6} />
             </mesh>
             <Html center distanceFactor={7.5} zIndexRange={[10, 0]}>
               <button
@@ -64,8 +64,8 @@ function GlobeNodes({ onSelectSkill, hoveredSkill, setHoveredSkill }) {
                 onClick={() => onSelectSkill(skill)}
                 className={`whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] border transition-all duration-200 ${
                   isHovered
-                    ? 'scale-125 border-accent bg-accent text-slate-950 font-bold shadow-glow-sm'
-                    : 'border-white/20 bg-slate-950/80 text-slate-100 hover:border-accent/60'
+                    ? 'scale-125 border-white bg-accent text-slate-950 font-bold shadow-glow-sm'
+                    : 'border-white/20 bg-slate-950/85 text-slate-100 hover:border-accent/60'
                 }`}
               >
                 {skill.name}
@@ -83,15 +83,23 @@ export function SkillsGlobeScene() {
   const [containerRef, inView] = useInViewActive('120px');
   const [hoveredSkill, setHoveredSkill] = useState(null);
 
+  const skillsList = useMemo(
+    () =>
+      content.skillGroups.flatMap((g) =>
+        g.items.map((item) => ({ ...item, group: g.title, color: g.color }))
+      ),
+    []
+  );
+
   const handleSelectSkill = (skill) => {
     jumpToProjectsWithFilter(skill.filter || 'All');
   };
 
   const fallbackTagCloud = (
     <div className="flex flex-wrap justify-center gap-2 p-5">
-      {content.skills.map((skill) => (
+      {skillsList.map((skill) => (
         <button
-          key={skill.name}
+          key={`${skill.group}-${skill.name}`}
           type="button"
           onClick={() => handleSelectSkill(skill)}
           className="rounded-full glass-panel-glow px-3.5 py-1.5 font-mono text-xs text-ink hover:text-accent hover:scale-105 transition-transform"
@@ -109,18 +117,20 @@ export function SkillsGlobeScene() {
           <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
             Interactive 3D Skills Globe
           </span>
-          <p className="text-xs text-muted">Drag to spin · Hover to inspect · Click any node to filter Projects</p>
+          <p className="text-xs text-muted">
+            Color-coded by pillar (Violet: AI/ML · Cyan: Wireless · Amber: Semiconductors) — drag to spin, click to filter.
+          </p>
         </div>
         {hoveredSkill && (
           <div className="rounded-full bg-accent/15 border border-accent/40 px-3 py-1 font-mono text-xs text-ink">
-            {hoveredSkill.name} · {hoveredSkill.category} → Filter {hoveredSkill.filter}
+            {hoveredSkill.name} · {hoveredSkill.group}
           </div>
         )}
       </div>
 
       <SceneErrorBoundary fallback={fallbackTagCloud}>
         {graphics.use3D ? (
-          <div data-cursor="3d" className="relative h-[380px] sm:h-[430px] w-full">
+          <div data-cursor="3d" className="relative h-[380px] sm:h-[420px] w-full">
             <Canvas
               dpr={[1, graphics.dprMax]}
               frameloop={inView && !graphics.reducedMotion ? 'always' : 'never'}
@@ -129,6 +139,7 @@ export function SkillsGlobeScene() {
               <ambientLight intensity={0.8} />
               <pointLight position={[4, 4, 4]} intensity={1.2} color="#22d3ee" />
               <GlobeNodes
+                skillsList={skillsList}
                 onSelectSkill={handleSelectSkill}
                 hoveredSkill={hoveredSkill}
                 setHoveredSkill={setHoveredSkill}

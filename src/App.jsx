@@ -10,15 +10,17 @@ import { Navbar } from './components/layout/Navbar';
 import { CustomCursor } from './components/ui/CustomCursor';
 import { ToastContainer } from './components/ui/ToastContainer';
 import { HeroSection } from './components/sections/HeroSection';
+import { HighlightsStrip } from './components/sections/HighlightsStrip';
 import { AboutSection } from './components/sections/AboutSection';
-import { ServicesSection } from './components/sections/ServicesSection';
-import { SkillsSection } from './components/sections/SkillsSection';
-import { ProjectsSection } from './components/sections/ProjectsSection';
-import { LabSection } from './components/sections/LabSection';
-import { EducationSection } from './components/sections/EducationSection';
+import { ThreePillarsSection } from './components/sections/ThreePillarsSection';
+import { ResearchSection } from './components/sections/ResearchSection';
 import { ExperienceSection } from './components/sections/ExperienceSection';
+import { ProjectsSection } from './components/sections/ProjectsSection';
+import { SkillsSection } from './components/sections/SkillsSection';
+import { LabSection } from './components/sections/LabSection';
+import { AchievementsSection } from './components/sections/AchievementsSection';
 import { GithubSection } from './components/sections/GithubSection';
-import { BlogAndTestimonialsSection } from './components/sections/BlogAndTestimonialsSection';
+import { EducationSection } from './components/sections/EducationSection';
 import { ResumeSection } from './components/sections/ResumeSection';
 import { ContactAndFooter } from './components/sections/ContactAndFooter';
 import { AskTejasChat } from './components/utility/AskTejasChat';
@@ -30,7 +32,22 @@ import { withViewTransition } from './utils/viewTransition';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SECTION_IDS = ['hero', 'about', 'services', 'skills', 'projects', 'lab', 'education', 'experience', 'github', 'notes', 'resume', 'contact'];
+const SECTION_IDS = [
+  'hero',
+  'highlights',
+  'about',
+  'pillars',
+  'research',
+  'experience',
+  'projects',
+  'skills',
+  'lab',
+  'achievements',
+  'github',
+  'education',
+  'resume',
+  'contact',
+];
 
 function PortfolioShell() {
   const {
@@ -48,7 +65,6 @@ function PortfolioShell() {
     return clean !== '/' && clean !== '/My_Portfolio';
   });
 
-  // Lenis Smooth Scroll synced with GSAP ScrollTrigger
   useEffect(() => {
     if (graphics.reducedMotion || is404) return undefined;
 
@@ -73,18 +89,15 @@ function PortfolioShell() {
     };
   }, [graphics.reducedMotion, is404]);
 
-  // Active Section Observer for Navbar pill + Shader phase transitions
   useEffect(() => {
     if (is404 || typeof IntersectionObserver === 'undefined') return undefined;
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
         });
       },
-      { rootMargin: '-40% 0px -45% 0px', threshold: 0.01 }
+      { rootMargin: '-38% 0px -45% 0px', threshold: 0.01 }
     );
 
     SECTION_IDS.forEach((id) => {
@@ -95,7 +108,6 @@ function PortfolioShell() {
     return () => observer.disconnect();
   }, [setActiveSection, is404]);
 
-  // Global Keyboard Shortcuts
   useEffect(() => {
     const onKeyDown = (e) => {
       const tag = e.target?.tagName;
@@ -153,15 +165,17 @@ function PortfolioShell() {
           <Navbar />
           <main id="main-content" className="relative z-10">
             <HeroSection />
+            <HighlightsStrip />
             <AboutSection />
-            <ServicesSection />
-            <SkillsSection />
-            <ProjectsSection />
-            <LabSection />
-            <EducationSection />
+            <ThreePillarsSection />
+            <ResearchSection />
             <ExperienceSection />
+            <ProjectsSection />
+            <SkillsSection />
+            <LabSection />
+            <AchievementsSection />
             <GithubSection />
-            <BlogAndTestimonialsSection />
+            <EducationSection />
             <ResumeSection />
             <ContactAndFooter />
           </main>

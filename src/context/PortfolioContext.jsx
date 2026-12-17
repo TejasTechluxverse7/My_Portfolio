@@ -6,34 +6,38 @@ import { useGraphicsMode } from '../hooks/useGraphicsMode';
 const PortfolioContext = createContext(null);
 
 export const ACCENTS = [
-  { id: 'cyan', label: 'Cyan', swatch: '#22d3ee' },
-  { id: 'violet', label: 'Violet', swatch: '#a855f7' },
-  { id: 'lime', label: 'Lime', swatch: '#84cc16' },
-  { id: 'amber', label: 'Amber', swatch: '#f59e0b' },
+  { id: 'cyan', label: 'Wireless Cyan', swatch: '#22d3ee' },
+  { id: 'violet', label: 'AI/ML Violet', swatch: '#a855f7' },
+  { id: 'amber', label: 'Silicon Amber', swatch: '#f59e0b' },
+  { id: 'lime', label: 'Lab Lime', swatch: '#84cc16' },
 ];
+
+export const PILLAR_ACCENT_MAP = {
+  All: 'cyan',
+  'AI-ML': 'violet',
+  Wireless: 'cyan',
+  Semiconductors: 'amber',
+};
 
 export function PortfolioProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('tvk-theme') || 'dark';
-    }
+    if (typeof window !== 'undefined') return localStorage.getItem('tvk-theme') || 'dark';
     return 'dark';
   });
 
   const [accent, setAccentState] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('tvk-accent') || 'cyan';
-    }
+    if (typeof window !== 'undefined') return localStorage.getItem('tvk-accent') || 'cyan';
     return 'cyan';
   });
 
+  const [activePillar, setActivePillarState] = useState('All'); // All | AI-ML | Wireless | Semiconductors
   const [graphicsPref, setGraphicsPref] = useState('auto');
   const graphics = useGraphicsMode(graphicsPref);
 
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [projectFilter, setProjectFilter] = useState('All');
-  const [activeLabTab, setActiveLabTab] = useState('oscilloscope');
+  const [activeLabTab, setActiveLabTab] = useState('wireless'); // wireless | semiconductors | ai-ml
   const [selectedProjectId, setSelectedProjectId] = useState(null);
 
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
@@ -52,6 +56,10 @@ export function PortfolioProvider({ children }) {
     localStorage.setItem('tvk-accent', accent);
   }, [accent]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-pillar', activePillar.toLowerCase());
+  }, [activePillar]);
+
   const addToast = useCallback((message, type = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     setToasts((prev) => [...prev.slice(-3), { id, message, type }]);
@@ -60,27 +68,61 @@ export function PortfolioProvider({ children }) {
     }, 3200);
   }, []);
 
-  const setTheme = useCallback(
-    (next) => {
-      withViewTransition(() => {
-        setThemeState((prev) => (typeof next === 'function' ? next(prev) : next));
-      });
-      labAudio.playClick(580);
-    },
-    []
-  );
+  const setTheme = useCallback((next) => {
+    withViewTransition(() => {
+      setThemeState((prev) => (typeof next === 'function' ? next(prev) : next));
+    });
+    labAudio.playClick(580);
+  }, []);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, [setTheme]);
 
   const setAccent = useCallback(
-    (nextAccent) => {
+    (nextAccent, silent = false) => {
       withViewTransition(() => {
         setAccentState(nextAccent);
       });
       labAudio.playClick(720);
-      addToast(`Accent switched to ${nextAccent.toUpperCase()}`, 'accent');
+      if (!silent) addToast(`Accent switched to ${nextAccent.toUpperCase()}`, 'accent');
+    },
+    [addToast]
+  );
+
+  const selectPillar = useCallback(
+    (pillarId, jump = false) => {
+      withViewTransition(() => {
+        setActivePillarState(pillarId);
+        if (pillarId === 'AI-ML') {
+          setAccentState('violet');
+          setProjectFilter('AI-ML');
+          setActiveLabTab('ai-ml');
+        } else if (pillarId === 'Wireless') {
+          setAccentState('cyan');
+          setProjectFilter('Wireless');
+          setActiveLabTab('wireless');
+        } else if (pillarId === 'Semiconductors') {
+          setAccentState('amber');
+          setProjectFilter('Semiconductors');
+          setActiveLabTab('semiconductors');
+        } else {
+          setAccentState('cyan');
+          setProjectFilter('All');
+        }
+      });
+      labAudio.playClick(740);
+      addToast(
+        pillarId === 'All' ? 'Showing all three engineering pillars' : `Focused pillar: ${pillarId}`,
+        'accent'
+      );
+      if (jump) {
+        const el = document.getElementById('projects');
+        if (el) {
+          if (window.__lenis) window.__lenis.scrollTo(el, { offset: -72, duration: 1.0 });
+          else el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
     },
     [addToast]
   );
@@ -89,7 +131,7 @@ export function PortfolioProvider({ children }) {
     setSoundEnabled((prev) => {
       const next = !prev;
       labAudio.setEnabled(next);
-      addToast(next ? 'Lab audio enabled (ambient + UI ticks)' : 'Lab audio muted', 'info');
+      addToast(next ? 'Lab audio enabled' : 'Lab audio muted', 'info');
       return next;
     });
   }, [addToast]);
@@ -112,7 +154,7 @@ export function PortfolioProvider({ children }) {
     if (!el) return;
     labAudio.playClick(620);
     if (window.__lenis) {
-      window.__lenis.scrollTo(el, { offset: -72, duration: 1.05 });
+      window.__lenis.scrollTo(el, { offset: -76, duration: 1.0 });
     } else {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -121,6 +163,10 @@ export function PortfolioProvider({ children }) {
   const jumpToProjectsWithFilter = useCallback(
     (filterName) => {
       setProjectFilter(filterName);
+      if (filterName === 'AI-ML' || filterName === 'Wireless' || filterName === 'Semiconductors') {
+        setActivePillarState(filterName);
+        setAccentState(PILLAR_ACCENT_MAP[filterName] || 'cyan');
+      }
       scrollToSection('projects');
       addToast(`Filtered projects: ${filterName}`, 'accent');
     },
@@ -142,6 +188,8 @@ export function PortfolioProvider({ children }) {
       toggleTheme,
       accent,
       setAccent,
+      activePillar,
+      selectPillar,
       graphicsPref,
       setGraphicsPref,
       graphics,
@@ -176,7 +224,10 @@ export function PortfolioProvider({ children }) {
       toggleTheme,
       accent,
       setAccent,
+      activePillar,
+      selectPillar,
       graphicsPref,
+      setGraphicsPref,
       graphics,
       soundEnabled,
       toggleSound,

@@ -12,10 +12,10 @@ export function ResumeSection() {
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <SectionHeader
-            index="10"
+            index="11"
             eyebrow="Curriculum Vitae"
-            title="Resume Dossier & Print View"
-            subtitle="One-click PDF download or printer-ready summary rendered directly from verified resume data."
+            title="Resume Preview & Print Layout"
+            subtitle="Download the updated PDF or print the clean single-page dossier."
           />
 
           <div className="flex flex-wrap gap-2.5 mb-2 no-print">
@@ -23,7 +23,7 @@ export function ResumeSection() {
               as="a"
               href={content.resumeUrl}
               download="Tejas_Vilas_Kondhalkar_Resume.pdf"
-              onClick={() => addToast('Downloading Resume PDF', 'success')}
+              onClick={() => addToast('Downloading updated TejasResume_cs.pdf', 'success')}
               className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-mono text-xs font-semibold text-slate-950 shadow-glow-sm"
             >
               <Download className="h-4 w-4" />
@@ -39,7 +39,6 @@ export function ResumeSection() {
           </div>
         </div>
 
-        {/* Printable Engineering Resume Card */}
         <div id="resume-printable" className="rounded-3xl glass-panel-glow p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/15 pb-5">
             <div>
@@ -49,7 +48,7 @@ export function ResumeSection() {
             <div className="font-mono text-xs text-muted sm:text-right space-y-0.5">
               <p>{content.location}</p>
               <p>{content.contactEmail}</p>
-              <p>{content.phone}</p>
+              <p>LinkedIn · GitHub · LeetCode</p>
             </div>
           </div>
 
@@ -59,11 +58,11 @@ export function ResumeSection() {
                 <h4 className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Education</h4>
                 <p className="font-semibold text-ink">{content.degree}</p>
                 <p className="text-muted">
-                  {content.minor} · {content.university} ({content.graduationYear}) · {content.cgpa}
+                  {content.minor} · {content.university} (Expected {content.graduationYear}) · CGPA {content.cgpa}
                 </p>
               </div>
               <div>
-                <h4 className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Publications</h4>
+                <h4 className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Research &amp; Publications</h4>
                 <ul className="space-y-1.5 text-muted">
                   {content.publications.map((p) => (
                     <li key={p.id}>
@@ -76,7 +75,7 @@ export function ResumeSection() {
 
             <div className="space-y-4">
               <div>
-                <h4 className="font-mono text-xs uppercase tracking-widest text-accent mb-2">2026 Internships &amp; Fellowship</h4>
+                <h4 className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Internships &amp; Fellowship</h4>
                 <ul className="space-y-1.5 text-muted">
                   {content.experience.map((e) => (
                     <li key={e.id}>
@@ -86,10 +85,8 @@ export function ResumeSection() {
                 </ul>
               </div>
               <div>
-                <h4 className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Core Projects</h4>
-                <p className="text-muted">
-                  {content.projects.map((p) => p.title).join(' · ')}
-                </p>
+                <h4 className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Key Projects</h4>
+                <p className="text-muted">{content.projects.map((p) => p.title).join(' · ')}</p>
               </div>
             </div>
           </div>

@@ -1,25 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  Command,
-  Menu,
-  Moon,
-  Palette,
-  Sun,
-  Volume2,
-  VolumeX,
-  X,
-  Cpu,
-} from 'lucide-react';
+import { Command, Cpu, Menu, Moon, Palette, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { ACCENTS, usePortfolio } from '../../context/PortfolioContext';
 import { content } from '../../data/content';
 
 const NAV_LINKS = [
-  { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'lab', label: 'Lab' },
+  { id: 'pillars', label: 'Pillars' },
+  { id: 'research', label: 'Research' },
   { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'lab', label: 'Lab' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -29,6 +20,8 @@ export function Navbar() {
     toggleTheme,
     accent,
     setAccent,
+    activePillar,
+    selectPillar,
     soundEnabled,
     toggleSound,
     activeSection,
@@ -68,19 +61,12 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => scrollToSection('hero')}
-            className="flex items-center gap-2.5 rounded-full pr-2 text-left group"
+            className="flex items-center gap-2 rounded-full pr-1 text-left group"
             aria-label="Scroll to top"
           >
             <div className="relative flex h-8 w-8 items-center justify-center">
               <svg width="32" height="32" className="-rotate-90" aria-hidden="true">
-                <circle
-                  cx="16"
-                  cy="16"
-                  r={ringRadius}
-                  fill="none"
-                  stroke="rgba(var(--muted-rgb), 0.25)"
-                  strokeWidth="2.5"
-                />
+                <circle cx="16" cy="16" r={ringRadius} fill="none" stroke="rgba(var(--muted-rgb), 0.25)" strokeWidth="2.5" />
                 <circle
                   cx="16"
                   cy="16"
@@ -103,7 +89,7 @@ export function Navbar() {
           </button>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-0.5">
             {NAV_LINKS.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -111,7 +97,7 @@ export function Navbar() {
                   key={item.id}
                   type="button"
                   onClick={() => scrollToSection(item.id)}
-                  className={`relative px-3.5 py-1.5 rounded-full font-mono text-xs uppercase tracking-wider transition-colors ${
+                  className={`relative px-3 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-wider transition-colors ${
                     isActive ? 'text-ink font-semibold' : 'text-muted hover:text-ink'
                   }`}
                 >
@@ -130,19 +116,28 @@ export function Navbar() {
 
           {/* Controls */}
           <div className="flex items-center gap-1 sm:gap-1.5">
-            {/* Accent Color Picker */}
+            {activePillar !== 'All' && (
+              <button
+                type="button"
+                onClick={() => selectPillar('All')}
+                className="hidden xl:inline-flex items-center gap-1 rounded-full bg-accent/15 border border-accent/45 px-2.5 py-1 font-mono text-[10px] text-accent"
+                title="Click to reset active pillar filter"
+              >
+                {activePillar} ×
+              </button>
+            )}
+
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setAccentMenuOpen((v) => !v)}
-                aria-label="Choose accent color"
+                aria-label="Choose pillar or accent color"
                 aria-expanded={accentMenuOpen}
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 hover:border-accent/50 text-ink transition-colors"
-                title="Accent Color"
+                title="Pillar / Accent Theme"
               >
                 <Palette className="h-4 w-4 text-accent" />
               </button>
-
               <AnimatePresence>
                 {accentMenuOpen && (
                   <motion.div
@@ -155,7 +150,7 @@ export function Navbar() {
                       <button
                         key={item.id}
                         type="button"
-                        aria-label={`Set ${item.label} accent`}
+                        aria-label={`Set ${item.label}`}
                         onClick={() => {
                           setAccent(item.id);
                           setAccentMenuOpen(false);
@@ -172,7 +167,6 @@ export function Navbar() {
               </AnimatePresence>
             </div>
 
-            {/* Theme Toggle */}
             <button
               type="button"
               onClick={toggleTheme}
@@ -183,7 +177,6 @@ export function Navbar() {
               {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-indigo-600" />}
             </button>
 
-            {/* Sound Toggle */}
             <button
               type="button"
               onClick={toggleSound}
@@ -191,12 +184,11 @@ export function Navbar() {
               className={`hidden sm:flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
                 soundEnabled ? 'border-accent/60 bg-accent/15 text-accent' : 'border-white/10 text-muted hover:text-ink'
               }`}
-              title="Toggle Lab Sound"
+              title="Toggle Lab Audio"
             >
               {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
 
-            {/* 3D / 2D Performance Mode Toggle */}
             <button
               type="button"
               onClick={() => setGraphicsPref((m) => (m === '2d' ? 'auto' : '2d'))}
@@ -206,13 +198,12 @@ export function Navbar() {
                   ? 'border-amber-400/50 bg-amber-500/10 text-amber-300'
                   : 'border-white/10 text-muted hover:text-ink'
               }`}
-              title="Switch between Full 3D and 2D Eco mode"
+              title="Switch Full 3D / 2D Eco mode"
             >
               <Cpu className="h-3 w-3" />
               {graphicsPref === '2d' ? '2D' : '3D'}
             </button>
 
-            {/* Command Palette Trigger */}
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
@@ -223,7 +214,6 @@ export function Navbar() {
               <span>K</span>
             </button>
 
-            {/* Mobile Menu Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
@@ -246,12 +236,12 @@ export function Navbar() {
             initial={{ opacity: 0, clipPath: 'circle(0% at 92% 4%)' }}
             animate={{ opacity: 1, clipPath: 'circle(150% at 92% 4%)' }}
             exit={{ opacity: 0, clipPath: 'circle(0% at 92% 4%)' }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[100] flex flex-col justify-between bg-bg/95 backdrop-blur-2xl p-6"
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[100] flex flex-col justify-between bg-bg/95 backdrop-blur-2xl p-6 overflow-y-auto"
           >
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs uppercase tracking-[0.22em] text-accent">
-                {content.monogram} // NAVIGATION
+                {content.monogram} // THREE PILLARS
               </span>
               <button
                 type="button"
@@ -263,30 +253,32 @@ export function Navbar() {
               </button>
             </div>
 
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5 my-6">
               {[
-                { id: 'hero', label: '00 // Home' },
+                { id: 'hero', label: '00 // Hero' },
                 { id: 'about', label: '01 // About' },
-                { id: 'services', label: '02 // What I Do' },
-                { id: 'skills', label: '03 // Skills & 3D Globe' },
-                { id: 'projects', label: '04 // Projects' },
-                { id: 'lab', label: '05 // Interactive Lab' },
-                { id: 'education', label: '06 // Education' },
-                { id: 'experience', label: '07 // Experience & Papers' },
-                { id: 'resume', label: '08 // Resume' },
-                { id: 'contact', label: '09 // Contact' },
+                { id: 'pillars', label: '02 // Three Pillars' },
+                { id: 'research', label: '03 // Research & Publications' },
+                { id: 'experience', label: '04 // Experience' },
+                { id: 'projects', label: '05 // Projects' },
+                { id: 'skills', label: '06 // Skills & 3D Globe' },
+                { id: 'lab', label: '07 // The Lab' },
+                { id: 'achievements', label: '08 // Achievements & Certs' },
+                { id: 'education', label: '09 // Education' },
+                { id: 'resume', label: '10 // Resume' },
+                { id: 'contact', label: '11 // Contact' },
               ].map((item, idx) => (
                 <motion.button
                   key={item.id}
                   type="button"
-                  initial={{ opacity: 0, x: -20 }}
+                  initial={{ opacity: 0, x: -18 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: idx * 0.035 }}
+                  transition={{ delay: idx * 0.025 }}
                   onClick={() => {
                     setMobileMenuOpen(false);
                     scrollToSection(item.id);
                   }}
-                  className="text-left font-display text-2xl font-bold text-ink hover:text-accent transition-colors py-1"
+                  className="text-left font-display text-xl font-bold text-ink hover:text-accent transition-colors py-1"
                 >
                   {item.label}
                 </motion.button>
@@ -299,7 +291,7 @@ export function Navbar() {
                   <button
                     key={item.id}
                     type="button"
-                    aria-label={`Set ${item.label} accent`}
+                    aria-label={`Set ${item.label}`}
                     onClick={() => setAccent(item.id)}
                     className={`h-6 w-6 rounded-full border-2 ${
                       accent === item.id ? 'border-white scale-110' : 'border-transparent'
@@ -308,25 +300,16 @@ export function Navbar() {
                   />
                 ))}
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={toggleSound}
-                  className="rounded-full glass-panel px-3 py-1.5 font-mono text-xs text-ink"
-                >
-                  {soundEnabled ? 'Sound On' : 'Sound Off'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setCommandPaletteOpen(true);
-                  }}
-                  className="rounded-full bg-accent px-3 py-1.5 font-mono text-xs font-semibold text-slate-950"
-                >
-                  ⌘K Menu
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setCommandPaletteOpen(true);
+                }}
+                className="rounded-full bg-accent px-4 py-1.5 font-mono text-xs font-semibold text-slate-950"
+              >
+                ⌘K Palette
+              </button>
             </div>
           </motion.div>
         )}

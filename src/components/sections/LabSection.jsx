@@ -1,21 +1,31 @@
 import React from 'react';
-import { BrainCircuit, CircuitBoard, Cpu, Terminal, Waves } from 'lucide-react';
+import { Cpu, Radio, Sparkles } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { SectionHeader } from '../ui/MotionPrimitives';
-import { WorkbenchScene } from '../three/WorkbenchScene';
-import { OscilloscopeLab } from '../lab/OscilloscopeLab';
-import { LogicGateLab } from '../lab/LogicGateLab';
-import { CircuitBuilderLab } from '../lab/CircuitBuilderLab';
-import { MachineLearningLab } from '../lab/MachineLearningLab';
-import { TerminalLab } from '../lab/TerminalLab';
+import { WirelessLab } from '../lab/WirelessLab';
+import { SemiconductorLab } from '../lab/SemiconductorLab';
+import { AiMlLab } from '../lab/AiMlLab';
 import { labAudio } from '../../utils/sound';
 
 const LAB_TABS = [
-  { id: 'oscilloscope', label: 'Signal & FFT', icon: Waves },
-  { id: 'logic', label: 'Logic Gates & Adder', icon: Cpu },
-  { id: 'circuit', label: 'Circuit Builder', icon: CircuitBoard },
-  { id: 'ml', label: 'In-Browser ML', icon: BrainCircuit },
-  { id: 'terminal', label: 'About Terminal', icon: Terminal },
+  {
+    id: 'wireless',
+    label: 'Wireless & V2X',
+    icon: Radio,
+    activeClass: 'border-cyan-400 bg-cyan-400 text-slate-950 font-semibold shadow-glow-sm',
+  },
+  {
+    id: 'semiconductors',
+    label: 'Semiconductors & TCAD',
+    icon: Cpu,
+    activeClass: 'border-amber-400 bg-amber-400 text-slate-950 font-semibold shadow-glow-sm',
+  },
+  {
+    id: 'ai-ml',
+    label: 'AI / Machine Learning',
+    icon: Sparkles,
+    activeClass: 'border-purple-400 bg-purple-500 text-white font-semibold shadow-glow-sm',
+  },
 ];
 
 export function LabSection() {
@@ -25,18 +35,14 @@ export function LabSection() {
     <section id="lab" className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
-          index="05"
-          eyebrow="Interactive Engineering Lab"
-          title="Workbench & Live ECE + AI/ML Demos"
-          subtitle="Real-time browser simulations: oscilloscope + FFT harmonics, digital logic + half-adder, Ohm's law breadboard, regression/digit ML, and CLI terminal."
+          index="07"
+          eyebrow="The Lab // Centerpiece"
+          title="Interactive Three-Pillar Browser Lab"
+          subtitle="Real-time browser engineering simulators across Wireless (VLC-RF, Constellation/BER, Friis), Semiconductors (MOSFET I-V, PN Band, CMOS VTC), and AI/ML."
         />
 
-        {/* Interactive 3D Hardware Workbench */}
-        <WorkbenchScene />
-
-        {/* Instrument Rack */}
         <div className="rounded-3xl glass-panel-glow p-4 sm:p-6">
-          <div className="flex flex-wrap gap-2 border-b border-white/10 pb-4 mb-6" role="tablist" aria-label="Interactive Lab Instruments">
+          <div className="flex flex-wrap gap-2 border-b border-white/10 pb-4 mb-6" role="tablist" aria-label="The Lab Pillar Tabs">
             {LAB_TABS.map((tab) => {
               const Icon = tab.icon;
               const active = activeLabTab === tab.id;
@@ -50,24 +56,22 @@ export function LabSection() {
                     labAudio.playClick(700);
                     setActiveLabTab(tab.id);
                   }}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs border transition-all ${
+                  className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-mono text-xs border transition-all ${
                     active
-                      ? 'border-accent bg-accent text-slate-950 font-semibold shadow-glow-sm'
-                      : 'border-white/10 bg-surface/60 text-muted hover:text-ink hover:border-accent/40'
+                      ? tab.activeClass
+                      : 'border-white/10 bg-surface/60 text-muted hover:text-ink hover:border-white/30'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className="h-4 w-4" />
                   {tab.label}
                 </button>
               );
             })}
           </div>
 
-          {activeLabTab === 'oscilloscope' && <OscilloscopeLab />}
-          {activeLabTab === 'logic' && <LogicGateLab />}
-          {activeLabTab === 'circuit' && <CircuitBuilderLab />}
-          {activeLabTab === 'ml' && <MachineLearningLab />}
-          {activeLabTab === 'terminal' && <TerminalLab />}
+          {activeLabTab === 'wireless' && <WirelessLab />}
+          {activeLabTab === 'semiconductors' && <SemiconductorLab />}
+          {activeLabTab === 'ai-ml' && <AiMlLab />}
         </div>
       </div>
     </section>

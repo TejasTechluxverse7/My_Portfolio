@@ -6,58 +6,48 @@ import { usePortfolio } from '../../context/PortfolioContext';
 import { labAudio } from '../../utils/sound';
 
 const SUGGESTED_PROMPTS = [
-  "Summarize Tejas's internships",
-  'Tell me about Smart V2V Link Selection',
-  'What ECE & AI/ML skills does he have?',
-  'Show publications & hackathon honors',
+  'Summarize his three pillars',
+  'Tell me about Smart V2V & IEEE DELCON',
+  'Samsung TCAD & Indian Navy experience',
+  'What is his CGPA & contact email?',
 ];
 
 function answerFromContent(query) {
   const q = query.toLowerCase();
 
-  if (q.includes('intern') || q.includes('experience') || q.includes('navy') || q.includes('iiit') || q.includes('samsung') || q.includes('work')) {
+  if (q.includes('pillar') || q.includes('three') || q.includes('focus')) {
+    return content.pillars.map((p) => `• ${p.title}: ${p.summary}`).join('\n\n');
+  }
+
+  if (q.includes('intern') || q.includes('experience') || q.includes('navy') || q.includes('iiit') || q.includes('samsung') || q.includes('tcad')) {
     return content.experience
       .map((e) => `• ${e.role} @ ${e.organization} (${e.period}): ${e.bullets[0]}`)
       .join('\n\n');
   }
 
-  if (q.includes('v2v') || q.includes('vlc') || q.includes('project') || q.includes('bill') || q.includes('scent') || q.includes('aadhaar') || q.includes('ship')) {
-    const matched = content.projects.filter(
-      (p) =>
-        q.includes(p.title.toLowerCase().split(' ')[0]) ||
-        p.tags.some((t) => q.includes(t.toLowerCase()))
-    );
-    const list = matched.length > 0 ? matched : content.projects;
-    return list
-      .map((p) => `• ${p.title} (${p.year}): ${p.results} [Stack: ${p.stack.join(', ')}]`)
+  if (q.includes('paper') || q.includes('pub') || q.includes('research') || q.includes('ieee') || q.includes('elsevier') || q.includes('delcon')) {
+    return content.publications
+      .map((p) => `• [${p.status}] ${p.title} — ${p.venue} (${p.date})`)
       .join('\n\n');
   }
 
-  if (q.includes('skill') || q.includes('stack') || q.includes('tcad') || q.includes('python') || q.includes('ece') || q.includes('tool')) {
-    const cats = ['Languages', 'Machine Learning', 'Semiconductor & EDA', 'Core Areas'];
-    return cats
-      .map((c) => {
-        const names = content.skills.filter((s) => s.category === c).map((s) => s.name);
-        return `• ${c}: ${names.join(', ')}`;
-      })
-      .join('\n');
+  if (q.includes('v2v') || q.includes('vlc') || q.includes('project') || q.includes('bill') || q.includes('scent') || q.includes('aadhaar') || q.includes('ship')) {
+    const matched = content.projects.filter(
+      (p) => q.includes(p.title.toLowerCase().split(' ')[0]) || p.tags.some((t) => q.includes(t.toLowerCase()))
+    );
+    const list = matched.length > 0 ? matched : content.projects;
+    return list.map((p) => `• ${p.title} (${p.year}): ${p.results} [Stack: ${p.stack.join(', ')}]`).join('\n\n');
   }
 
-  if (q.includes('paper') || q.includes('pub') || q.includes('research') || q.includes('ieee') || q.includes('hack') || q.includes('achieve') || q.includes('olympiad')) {
-    const pubs = content.publications.map((p) => `• [${p.status}] ${p.title} — ${p.venue}`).join('\n');
-    const topAch = content.achievements.slice(0, 3).map((a) => `• ${a.title}: ${a.detail}`).join('\n');
-    return `Publications:\n${pubs}\n\nHighlights:\n${topAch}`;
+  if (q.includes('skill') || q.includes('stack') || q.includes('python') || q.includes('course')) {
+    return content.skillGroups.map((g) => `• ${g.title}: ${g.items.map((i) => i.name).join(', ')}`).join('\n');
   }
 
-  if (q.includes('edu') || q.includes('college') || q.includes('cgpa') || q.includes('delhi') || q.includes('grad')) {
-    return `${content.degree} (${content.minor}) at ${content.university}. Graduating ${content.graduationYear} · CGPA: ${content.cgpa}.`;
+  if (q.includes('edu') || q.includes('cgpa') || q.includes('college') || q.includes('contact') || q.includes('email') || q.includes('resume')) {
+    return `${content.degree} (${content.minor}) at ${content.university}, expected ${content.graduationYear}, CGPA ${content.cgpa}. Contact: ${content.contactEmail} (LinkedIn & GitHub linked in header/footer).`;
   }
 
-  if (q.includes('contact') || q.includes('email') || q.includes('phone') || q.includes('hire') || q.includes('resume')) {
-    return `Reach ${content.shortName} at ${content.contactEmail} or ${content.phone}. Resume PDF is available via the Download Resume button or ⌘K palette.`;
-  }
-
-  return `${content.name} is a final-year B.Tech ECE student (AI/ML Minor, Class of ${content.graduationYear}, CGPA ${content.cgpa}) at ${content.university}. Ask me about his internships (Indian Navy WDB, IIIT-Delhi, Samsung ISWDP), publications (IEEE DELCON 2026), projects, or skills!`;
+  return `${content.name} — "${content.tagline}" Final-year B.Tech ECE (AI/ML Minor, CGPA ${content.cgpa}) at ${content.university}. Ask about his 3 pillars, IEEE DELCON 2026 / Elsevier publications, internships, or projects!`;
 }
 
 export function AskTejasChat() {
@@ -67,7 +57,7 @@ export function AskTejasChat() {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: `Hi! I'm Tejas's portfolio assistant powered directly by content.js. Ask anything about his ECE + AI/ML projects, 2026 internships, or research.`,
+      text: `Hi! I'm Tejas's rule-based assistant grounded in content.js. Ask about his three pillars (AI/ML, Wireless & V2X, Semiconductors), publications, or projects.`,
     },
   ]);
 
@@ -78,7 +68,6 @@ export function AskTejasChat() {
     setMessages((prev) => [...prev, { role: 'user', text: q }]);
     setInput('');
 
-    // Optional external API hook if configured in content.js
     if (content.chatApiEndpoint) {
       setLoading(true);
       try {
@@ -96,7 +85,7 @@ export function AskTejasChat() {
           }
         }
       } catch {
-        // Fallback seamlessly to rule-based local engine
+        // Fallback to rule-based local engine
       }
       setLoading(false);
     }
@@ -117,7 +106,6 @@ export function AskTejasChat() {
             transition={{ duration: 0.25 }}
             className="mb-3 w-[calc(100vw-2rem)] sm:w-96 rounded-3xl glass-panel-glow overflow-hidden shadow-2xl flex flex-col max-h-[75vh]"
           >
-            {/* Header */}
             <div className="flex items-center justify-between border-b border-white/10 bg-bg/75 px-4 py-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/20 text-accent">
@@ -125,7 +113,7 @@ export function AskTejasChat() {
                 </div>
                 <div>
                   <p className="font-display text-sm font-bold text-ink">Ask Tejas</p>
-                  <p className="font-mono text-[10px] text-accent">Verified Resume Knowledge Base</p>
+                  <p className="font-mono text-[10px] text-accent">Powered by content.js</p>
                 </div>
               </div>
               <button
@@ -138,7 +126,6 @@ export function AskTejasChat() {
               </button>
             </div>
 
-            {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-sm">
               {messages.map((m, idx) => (
                 <div
@@ -154,12 +141,11 @@ export function AskTejasChat() {
               ))}
               {loading && (
                 <div className="mr-6 rounded-2xl border border-white/10 bg-surface/80 px-3.5 py-2 font-mono text-xs text-accent">
-                  Synthesizing response...
+                  Synthesizing...
                 </div>
               )}
             </div>
 
-            {/* Suggested Prompt Chips */}
             <div className="flex gap-1.5 overflow-x-auto px-3 py-2 border-t border-white/10">
               {SUGGESTED_PROMPTS.map((chip) => (
                 <button
@@ -173,7 +159,6 @@ export function AskTejasChat() {
               ))}
             </div>
 
-            {/* Input */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -185,7 +170,7 @@ export function AskTejasChat() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about projects, skills, Navy intern..."
+                placeholder="Ask about AI/ML, VLC-RF, TCAD, CGPA..."
                 aria-label="Ask Tejas a question"
                 className="w-full bg-transparent text-xs text-ink placeholder:text-muted focus:outline-none"
               />
@@ -201,7 +186,6 @@ export function AskTejasChat() {
         )}
       </AnimatePresence>
 
-      {/* Launcher Button */}
       <button
         type="button"
         onClick={() => {

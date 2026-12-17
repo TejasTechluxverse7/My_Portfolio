@@ -6,6 +6,7 @@ import {
   Copy,
   Download,
   Keyboard,
+  Layers,
   Moon,
   Navigation,
   Palette,
@@ -23,6 +24,7 @@ export function CommandPalette({ onTrigger404 }) {
     scrollToSection,
     toggleTheme,
     setAccent,
+    selectPillar,
     copyToClipboard,
     toggleSound,
     setChatOpen,
@@ -38,16 +40,19 @@ export function CommandPalette({ onTrigger404 }) {
 
   const commands = useMemo(() => {
     const sections = [
-      { id: 'hero', label: 'Jump to Hero / Top' },
-      { id: 'about', label: 'Jump to About Tejas' },
-      { id: 'services', label: 'Jump to What I Do' },
+      { id: 'hero', label: 'Jump to Hero' },
+      { id: 'highlights', label: 'Jump to Highlights Strip' },
+      { id: 'about', label: 'Jump to About' },
+      { id: 'pillars', label: 'Jump to Three Pillars' },
+      { id: 'research', label: 'Jump to Research & Publications' },
+      { id: 'experience', label: 'Jump to Experience Timeline' },
+      { id: 'projects', label: 'Jump to Projects Coverflow' },
       { id: 'skills', label: 'Jump to Skills & 3D Globe' },
-      { id: 'projects', label: 'Jump to 3D Coverflow Projects' },
-      { id: 'lab', label: 'Jump to Interactive ECE/ML Lab' },
-      { id: 'education', label: 'Jump to Education & Coursework' },
-      { id: 'experience', label: 'Jump to Experience & Publications' },
+      { id: 'lab', label: 'Jump to The Lab (Wireless · Silicon · AI/ML)' },
+      { id: 'achievements', label: 'Jump to Achievements & Certifications' },
       { id: 'github', label: 'Jump to GitHub Activity' },
-      { id: 'resume', label: 'Jump to Resume & Print View' },
+      { id: 'education', label: 'Jump to Education' },
+      { id: 'resume', label: 'Jump to Resume' },
       { id: 'contact', label: 'Jump to Contact' },
     ].map((s) => ({
       id: `sec-${s.id}`,
@@ -57,32 +62,33 @@ export function CommandPalette({ onTrigger404 }) {
       run: () => scrollToSection(s.id),
     }));
 
+    const pillars = [
+      { id: 'All', label: 'Pillar Filter → All Three Pillars' },
+      { id: 'AI-ML', label: 'Pillar Filter → AI / Machine Learning (Violet)' },
+      { id: 'Wireless', label: 'Pillar Filter → Wireless & Vehicular (Cyan)' },
+      { id: 'Semiconductors', label: 'Pillar Filter → Semiconductors & TCAD (Amber)' },
+    ].map((p) => ({
+      id: `pil-${p.id}`,
+      group: 'Pillar Mode',
+      label: p.label,
+      icon: Layers,
+      run: () => selectPillar(p.id, false),
+    }));
+
     const actions = [
-      {
-        id: 'act-theme',
-        group: 'Actions',
-        label: 'Toggle Dark / Light Theme (T)',
-        icon: Moon,
-        run: toggleTheme,
-      },
+      { id: 'act-theme', group: 'Actions', label: 'Toggle Dark / Light Theme (T)', icon: Moon, run: toggleTheme },
       ...ACCENTS.map((a) => ({
         id: `acc-${a.id}`,
-        group: 'Accent Theme',
-        label: `Switch Accent Color → ${a.label}`,
+        group: 'Accent',
+        label: `Switch Accent → ${a.label}`,
         icon: Palette,
         run: () => setAccent(a.id),
       })),
-      {
-        id: 'act-email',
-        group: 'Actions',
-        label: `Copy Email (${content.contactEmail})`,
-        icon: Copy,
-        run: () => copyToClipboard(content.contactEmail, 'Email'),
-      },
+      { id: 'act-email', group: 'Actions', label: `Copy Email (${content.contactEmail})`, icon: Copy, run: () => copyToClipboard(content.contactEmail, 'Email') },
       {
         id: 'act-resume',
         group: 'Actions',
-        label: 'Download Resume PDF',
+        label: 'Download Updated Resume PDF',
         icon: Download,
         run: () => {
           const link = document.createElement('a');
@@ -91,40 +97,16 @@ export function CommandPalette({ onTrigger404 }) {
           link.click();
         },
       },
-      {
-        id: 'act-sound',
-        group: 'Actions',
-        label: 'Toggle Ambient & UI Sound',
-        icon: Volume2,
-        run: toggleSound,
-      },
-      {
-        id: 'act-ai',
-        group: 'Actions',
-        label: 'Open Ask Tejas AI Assistant',
-        icon: Bot,
-        run: () => setChatOpen(true),
-      },
-      {
-        id: 'act-keys',
-        group: 'Actions',
-        label: 'View Keyboard Shortcuts (?)',
-        icon: Keyboard,
-        run: () => setShortcutsOpen(true),
-      },
-      {
-        id: 'act-404',
-        group: 'System',
-        label: 'Preview Custom 404 Signal-Lost Screen',
-        icon: Command,
-        run: () => onTrigger404?.(),
-      },
+      { id: 'act-sound', group: 'Actions', label: 'Toggle Lab Audio', icon: Volume2, run: toggleSound },
+      { id: 'act-ai', group: 'Actions', label: 'Open Ask Tejas AI Assistant', icon: Bot, run: () => setChatOpen(true) },
+      { id: 'act-keys', group: 'Actions', label: 'Keyboard Shortcuts (?)', icon: Keyboard, run: () => setShortcutsOpen(true) },
+      { id: 'act-404', group: 'System', label: 'Preview Custom 404 Signal-Lost Screen', icon: Command, run: () => onTrigger404?.() },
     ];
 
     const projects = content.projects.map((p) => ({
       id: `proj-${p.id}`,
       group: 'Projects',
-      label: `Open Case Study: ${p.title}`,
+      label: `Case Study: ${p.title}`,
       icon: Command,
       run: () => {
         scrollToSection('projects');
@@ -132,11 +114,12 @@ export function CommandPalette({ onTrigger404 }) {
       },
     }));
 
-    return [...sections, ...actions, ...projects];
+    return [...pillars, ...sections, ...actions, ...projects];
   }, [
     scrollToSection,
     toggleTheme,
     setAccent,
+    selectPillar,
     copyToClipboard,
     toggleSound,
     setChatOpen,
@@ -147,10 +130,8 @@ export function CommandPalette({ onTrigger404 }) {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return commands.slice(0, 14);
-    return commands.filter(
-      (c) => c.label.toLowerCase().includes(q) || c.group.toLowerCase().includes(q)
-    );
+    if (!q) return commands.slice(0, 15);
+    return commands.filter((c) => c.label.toLowerCase().includes(q) || c.group.toLowerCase().includes(q));
   }, [commands, query]);
 
   return (
@@ -180,7 +161,7 @@ export function CommandPalette({ onTrigger404 }) {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Type a section, project, theme, or action..."
+                placeholder="Jump to pillar, research, lab, project, or action..."
                 aria-label="Search commands"
                 className="w-full bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
               />
@@ -214,9 +195,7 @@ export function CommandPalette({ onTrigger404 }) {
                         <Icon className="h-4 w-4 text-accent" />
                         {cmd.label}
                       </span>
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-muted">
-                        {cmd.group}
-                      </span>
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-muted">{cmd.group}</span>
                     </button>
                   );
                 })

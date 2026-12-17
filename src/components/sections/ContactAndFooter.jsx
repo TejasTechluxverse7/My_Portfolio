@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, Check, Code2, Copy, Github, Linkedin, Mail, Phone, Rocket, Send } from 'lucide-react';
+import { Check, Code2, Copy, Github, Linkedin, Mail, Rocket, Send } from 'lucide-react';
 import { content } from '../../data/content';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { MagneticButton, SectionHeader } from '../ui/MotionPrimitives';
@@ -17,7 +17,6 @@ export function ContactAndFooter() {
   const [istClock, setIstClock] = useState('');
   const [rocketLaunching, setRocketLaunching] = useState(false);
 
-  // Live IST Clock in Footer
   useEffect(() => {
     const updateClock = () => {
       try {
@@ -52,7 +51,7 @@ export function ContactAndFooter() {
     if (!validate()) return;
     labAudio.playSuccess();
     setSubmitted(true);
-    addToast('Transmission queued! Opening mail draft fallback if needed.', 'success');
+    addToast('Message ready! Send via your email client or copy email address.', 'success');
   };
 
   const handleCopyEmail = () => {
@@ -70,9 +69,9 @@ export function ContactAndFooter() {
   const confettiDots = [
     { x: -65, y: -48, color: '#22d3ee' },
     { x: 68, y: -52, color: '#a855f7' },
-    { x: -42, y: -74, color: '#84cc16' },
-    { x: 46, y: -72, color: '#f59e0b' },
-    { x: 0, y: -82, color: '#22d3ee' },
+    { x: -42, y: -74, color: '#f59e0b' },
+    { x: 46, y: -72, color: '#22d3ee' },
+    { x: 0, y: -82, color: '#a855f7' },
   ];
 
   return (
@@ -80,21 +79,20 @@ export function ContactAndFooter() {
       <section id="contact" className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <SectionHeader
-            index="11"
-            eyebrow="Get In Touch"
-            title="Let's Build Something Real"
-            subtitle="Open to ECE / AI-ML internships, research collaborations, and 2027 engineering opportunities."
+            index="12"
+            eyebrow="Contact"
+            title="Collaborate & Connect"
+            subtitle="Open to research, ML engineering, wireless V2X, and semiconductor internship or 2027 opportunities."
           />
 
           <div className="relative rounded-3xl glass-panel-glow p-6 sm:p-10 overflow-hidden">
             <Contact3DBackground />
 
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* Left Info & Quick Actions */}
               <div className="lg:col-span-5 space-y-5">
                 <h3 className="font-display text-2xl font-bold text-ink">Direct Channels</h3>
                 <p className="text-sm text-muted leading-relaxed">
-                  Reach out for hybrid RF–VLC research discussions, embedded or semiconductor projects, or engineering internships.
+                  Reach out via email, LinkedIn, or GitHub regarding VLC-RF research, Sentaurus TCAD simulation, or ML projects.
                 </p>
 
                 <div className="space-y-3">
@@ -113,47 +111,12 @@ export function ContactAndFooter() {
                       {copied ? 'Copied' : 'Copy'}
                     </button>
                   </div>
-
-                  <a
-                    href={`tel:${content.phone.replace(/[^+\d]/g, '')}`}
-                    className="flex items-center gap-3 rounded-2xl glass-panel px-4 py-3 font-mono text-xs sm:text-sm text-ink hover:border-accent/50 transition-colors"
-                  >
-                    <Phone className="h-4 w-4 text-accent shrink-0" />
-                    <span>{content.phone}</span>
-                  </a>
-
-                  {content.bookingUrl !== '[Add link]' ? (
-                    <a
-                      href={content.bookingUrl}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="flex items-center justify-between rounded-2xl glass-panel px-4 py-3 font-mono text-xs sm:text-sm text-ink hover:border-accent/50"
-                    >
-                      <span className="inline-flex items-center gap-2.5">
-                        <Calendar className="h-4 w-4 text-accent" />
-                        Book a Call
-                      </span>
-                      <span className="text-accent">Schedule →</span>
-                    </a>
-                  ) : (
-                    <a
-                      href={`mailto:${content.contactEmail}?subject=Call%20Request%20with%20Tejas`}
-                      onClick={() => addToast('Booking URL placeholder in content.js — opened email invite draft.', 'info')}
-                      className="flex items-center justify-between rounded-2xl glass-panel px-4 py-3 font-mono text-xs sm:text-sm text-ink hover:border-accent/50"
-                    >
-                      <span className="inline-flex items-center gap-2.5">
-                        <Calendar className="h-4 w-4 text-accent" />
-                        Book a Call
-                      </span>
-                      <span className="text-muted text-[11px]">[Add link] · Email Draft</span>
-                    </a>
-                  )}
                 </div>
 
-                <div className="flex flex-wrap gap-2 pt-2">
+                <div className="flex flex-wrap gap-2.5 pt-1">
                   {[
-                    { icon: Github, label: 'GitHub', url: content.socials[0].url },
-                    { icon: Linkedin, label: 'LinkedIn', url: content.socials[1].url },
+                    { icon: Linkedin, label: 'LinkedIn', url: content.socials[0].url },
+                    { icon: Github, label: 'GitHub', url: content.socials[1].url },
                     { icon: Code2, label: 'LeetCode', url: content.socials[2].url },
                   ].map((item) => {
                     const Icon = item.icon;
@@ -163,7 +126,7 @@ export function ContactAndFooter() {
                         href={item.url}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="inline-flex items-center gap-1.5 rounded-full glass-panel px-3.5 py-2 font-mono text-xs text-ink hover:text-accent hover:border-accent/50"
+                        className="inline-flex items-center gap-1.5 rounded-full glass-panel px-4 py-2 font-mono text-xs text-ink hover:text-accent hover:border-accent/50"
                       >
                         <Icon className="h-3.5 w-3.5 text-accent" />
                         {item.label}
@@ -173,7 +136,6 @@ export function ContactAndFooter() {
                 </div>
               </div>
 
-              {/* Right: Glass Form with Floating Labels & Confetti/Paper-Plane Success */}
               <div className="lg:col-span-7">
                 {submitted ? (
                   <div className="relative rounded-3xl glass-panel p-8 sm:p-10 text-center space-y-4 overflow-hidden">
@@ -200,7 +162,7 @@ export function ContactAndFooter() {
 
                     <h4 className="font-display text-2xl font-bold text-ink">Message Prepared!</h4>
                     <p className="text-sm text-muted max-w-md mx-auto">
-                      Thanks, <span className="text-ink font-medium">{form.name}</span>. Send directly via your email client or copy{' '}
+                      Thanks, <span className="text-ink font-medium">{form.name}</span>. Launch your email client below or copy{' '}
                       <code className="text-accent">{content.contactEmail}</code>.
                     </p>
                     <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -304,15 +266,15 @@ export function ContactAndFooter() {
         <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="text-center md:text-left">
             <p className="font-display font-bold text-ink">
-              Designed &amp; built by <span className="text-accent">{content.name}</span>
+              © 2026 <span className="text-accent">{content.name}</span>
             </p>
             <p className="mt-1 font-mono text-xs text-muted">
-              © 2026 · {content.university} · Live Delhi Time: <span className="text-ink">{istClock}</span>
+              {content.tagline} · Live IST: <span className="text-ink">{istClock}</span>
             </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4 font-mono text-xs">
-            {['about', 'skills', 'projects', 'lab', 'experience', 'resume'].map((sec) => (
+            {['pillars', 'research', 'experience', 'projects', 'lab', 'resume'].map((sec) => (
               <button
                 key={sec}
                 type="button"
