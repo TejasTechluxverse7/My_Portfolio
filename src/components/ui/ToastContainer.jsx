@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Info, Sparkles } from 'lucide-react';
+import { CheckCircle2, Info } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 
 export function ToastContainer() {
@@ -15,17 +15,16 @@ export function ToastContainer() {
         {toasts.map((toast) => (
           <motion.div
             key={toast.id}
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            className="pointer-events-auto flex items-center gap-2.5 rounded-xl glass-panel-glow px-3.5 py-2.5 text-xs font-mono text-ink shadow-lg"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18 }}
+            className="pointer-events-auto flex items-center gap-2.5 rounded-md lab-card px-3.5 py-2.5 text-xs font-mono text-ink"
           >
             {toast.type === 'success' ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-            ) : toast.type === 'accent' ? (
-              <Sparkles className="h-4 w-4 shrink-0 text-accent" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[color:var(--status-ok)]" strokeWidth={1.5} />
             ) : (
-              <Info className="h-4 w-4 shrink-0 text-accent" />
+              <Info className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.5} />
             )}
             <span className="truncate">{toast.message}</span>
           </motion.div>

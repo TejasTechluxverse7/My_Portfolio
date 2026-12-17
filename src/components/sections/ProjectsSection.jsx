@@ -1,108 +1,80 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  ArrowLeft,
-  ArrowRight,
-  ExternalLink,
-  Github,
-  Grid,
-  Layers,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, ExternalLink, Github, Grid, Layers, SlidersHorizontal, X } from 'lucide-react';
 import { content } from '../../data/content';
 import { usePortfolio } from '../../context/PortfolioContext';
+import { useThemeTokens } from '../../hooks/useThemeTokens';
 import { SectionHeader } from '../ui/MotionPrimitives';
 import { labAudio } from '../../utils/sound';
 
 const FILTERS = ['All', 'AI-ML', 'Wireless', 'Semiconductors'];
 
-function ProjectSchematicArt({ project }) {
-  const accentCol = project.categories.includes('Semiconductors')
-    ? '#f59e0b'
-    : project.categories.includes('Wireless')
-      ? '#22d3ee'
-      : '#a855f7';
+function ProjectDiagramThumb({ project }) {
+  const tokens = useThemeTokens();
+  const nodes = project.stack.slice(0, 4);
 
   return (
-    <div className="relative h-40 sm:h-44 w-full overflow-hidden rounded-2xl border border-white/10 bg-[#081020] flex flex-col items-center justify-center p-4">
-      <div className="pcb-grid-bg absolute inset-0 opacity-70" />
-      <svg viewBox="0 0 320 110" className="relative z-10 w-full max-w-[260px] h-24" style={{ color: accentCol }} aria-hidden="true">
-        {project.stack.slice(0, 4).map((tech, idx) => {
-          const x = 14 + idx * 78;
-          return (
-            <g key={tech}>
-              <rect
-                x={x}
-                y="30"
-                width="62"
-                height="46"
-                rx="8"
-                fill="rgba(13, 20, 36, 0.92)"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <circle cx={x + 31} cy="44" r="4" fill="currentColor" />
-              <text x={x + 31} y="63" textAnchor="middle" fill="#cbd5e1" fontSize="7.2" fontFamily="monospace">
-                {tech.split(' ')[0].slice(0, 9)}
-              </text>
-              {idx < Math.min(3, project.stack.length - 1) && (
-                <path d={`M ${x + 62} 53 L ${x + 78} 53`} stroke="currentColor" strokeWidth="1.4" strokeDasharray="3 2" />
-              )}
-            </g>
-          );
-        })}
-      </svg>
-      <span className="relative z-10 rounded bg-white/5 px-2 py-0.5 border border-white/10 font-mono text-[10px] text-slate-400">
-        {project.image === '[Add image]' ? '[Add image] · Architecture View' : 'Project Preview'}
-      </span>
-    </div>
+    <svg viewBox="0 0 320 96" className="w-full h-24 rounded-md border border-[color:var(--border)] bg-surface-alt" aria-hidden="true">
+      <line x1="16" y1="48" x2="304" y2="48" stroke={tokens.border} strokeWidth="1" strokeDasharray="3 3" />
+      {nodes.map((tech, idx) => {
+        const x = 14 + idx * 76;
+        return (
+          <g key={tech}>
+            <rect x={x} y="24" width="64" height="48" rx="4" fill={tokens.surface} stroke={tokens.ink} strokeWidth="1" />
+            <circle cx={x + 32} cy="37" r="3" fill={tokens.accent} />
+            <text x={x + 32} y="56" textAnchor="middle" fill={tokens.ink} fontSize="8" fontFamily="monospace">
+              {tech.split(' ')[0].slice(0, 9)}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 
 function BeforeAfterComparison({ data }) {
-  const [slider, setSlider] = useState(55);
+  const [slider, setSlider] = useState(54);
 
   return (
-    <div className="rounded-2xl border border-cyan-400/30 bg-surface/65 p-4 space-y-3">
+    <div className="rounded-md border border-[color:var(--border)] bg-surface-alt p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-xs uppercase tracking-wider text-accent flex items-center gap-1.5">
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          {data.title} (Drag Slider)
+          <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} />
+          {data.title}
         </span>
         <span className="font-mono text-[11px] text-muted">Split: {slider}%</span>
       </div>
 
-      <div className="relative h-44 w-full overflow-hidden rounded-xl border border-white/10 select-none bg-[#06131c]">
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-cyan-950 to-emerald-950 p-4 flex flex-col justify-between items-end text-right">
-          <span className="rounded-full bg-emerald-400/20 border border-emerald-400/40 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">
+      <div className="relative h-40 w-full overflow-hidden rounded-md border border-[color:var(--border)] select-none bg-surface">
+        <div className="absolute inset-0 bg-surface p-4 flex flex-col justify-between items-end text-right">
+          <span className="rounded-sm border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[10px] text-accent font-medium">
             AFTER // {data.afterLabel}
           </span>
           <div className="w-[46%] ml-auto">
-            <p className="font-display text-sm sm:text-base font-bold text-white leading-snug">{data.afterStat}</p>
-            <p className="text-[11px] sm:text-xs text-cyan-100/80 mt-1">{data.afterSummary}</p>
+            <p className="font-display text-sm sm:text-base font-semibold text-ink leading-snug">{data.afterStat}</p>
+            <p className="text-[11px] sm:text-xs text-muted mt-1">{data.afterSummary}</p>
           </div>
         </div>
 
         <div
-          className="absolute inset-0 bg-gradient-to-br from-slate-900 via-[#2a121b] to-slate-950 p-4 flex flex-col justify-between items-start text-left"
+          className="absolute inset-0 bg-surface-alt p-4 flex flex-col justify-between items-start text-left"
           style={{ clipPath: `inset(0 ${100 - slider}% 0 0)` }}
         >
-          <span className="rounded-full bg-rose-500/20 border border-rose-400/40 px-2.5 py-0.5 font-mono text-[10px] text-rose-300">
+          <span className="rounded-sm border border-[color:var(--border-strong)] bg-surface px-2 py-0.5 font-mono text-[10px] text-muted font-medium">
             BEFORE // {data.beforeLabel}
           </span>
           <div className="w-[46%]">
-            <p className="font-display text-sm sm:text-base font-bold text-slate-100 leading-snug">{data.beforeStat}</p>
-            <p className="text-[11px] sm:text-xs text-slate-300/85 mt-1">{data.beforeSummary}</p>
+            <p className="font-display text-sm sm:text-base font-semibold text-ink leading-snug">{data.beforeStat}</p>
+            <p className="text-[11px] sm:text-xs text-muted mt-1">{data.beforeSummary}</p>
           </div>
         </div>
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-accent shadow-glow"
+          className="pointer-events-none absolute top-0 bottom-0 w-px bg-accent"
           style={{ left: `${slider}%` }}
         >
-          <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-accent text-slate-950 flex items-center justify-center font-mono text-xs font-bold shadow-lg">
+          <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-7 w-7 rounded-full border border-accent bg-surface text-accent flex items-center justify-center font-mono text-xs font-semibold">
             ↔
           </div>
         </div>
@@ -112,7 +84,7 @@ function BeforeAfterComparison({ data }) {
           min="10"
           max="90"
           value={slider}
-          aria-label="Compare baseline before and ML-optimized after utility"
+          aria-label="Compare baseline and ML-optimized utility"
           onChange={(e) => setSlider(Number(e.target.value))}
           className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
         />
@@ -124,7 +96,7 @@ function BeforeAfterComparison({ data }) {
 export function ProjectsSection() {
   const { projectFilter, setProjectFilter, selectedProjectId, setSelectedProjectId } = usePortfolio();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [viewMode, setViewMode] = useState('coverflow');
+  const [viewMode, setViewMode] = useState('editorial'); // editorial (asymmetric 12-col) | coverflow
 
   const filtered = useMemo(() => {
     if (projectFilter === 'All') return content.projects;
@@ -150,47 +122,53 @@ export function ProjectsSection() {
 
   const stepCarousel = (delta) => {
     if (filtered.length === 0) return;
-    labAudio.playClick(640);
+    labAudio.playClick(620);
     setActiveIndex((prev) => (prev + delta + filtered.length) % filtered.length);
   };
 
   return (
-    <section id="projects" className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8">
+    <section id="projects" className="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <SectionHeader
-            index="05"
-            eyebrow="GitHub Engineering Projects"
-            title="3D Coverflow & All GitHub Builds"
-            subtitle="All major repositories from github.com/TejasTechluxverse7 with short descriptions, pillar filters, and interactive case-study modals."
-          />
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-2">
+          <div className="flex-1">
+            <SectionHeader
+              index="05"
+              eyebrow="Case-Study Index"
+              title="GitHub Builds & Technical Abstracts"
+              subtitle="Twelve repositories from github.com/TejasTechluxverse7 structured as concise technical case studies."
+            />
+          </div>
 
-          <div className="flex items-center gap-2 self-start md:self-end mb-2 shrink-0">
+          <div className="flex items-center gap-2 self-start md:self-end mb-10 shrink-0">
             <button
               type="button"
-              onClick={() => setViewMode('coverflow')}
-              className={`whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs border transition-colors ${
-                viewMode === 'coverflow' ? 'border-accent bg-accent/15 text-ink' : 'border-white/10 text-muted hover:text-ink'
+              onClick={() => setViewMode('editorial')}
+              className={`whitespace-nowrap inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-xs border transition-colors ${
+                viewMode === 'editorial'
+                  ? 'border-accent bg-accent text-accent-ink font-medium'
+                  : 'border-[color:var(--border)] bg-surface text-muted hover:text-ink'
               }`}
             >
-              <Layers className="h-3.5 w-3.5" />
-              3D Coverflow
+              <Grid className="h-3.5 w-3.5" strokeWidth={1.5} />
+              Editorial Grid
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('grid')}
-              className={`whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs border transition-colors ${
-                viewMode === 'grid' ? 'border-accent bg-accent/15 text-ink' : 'border-white/10 text-muted hover:text-ink'
+              onClick={() => setViewMode('coverflow')}
+              className={`whitespace-nowrap inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-xs border transition-colors ${
+                viewMode === 'coverflow'
+                  ? 'border-accent bg-accent text-accent-ink font-medium'
+                  : 'border-[color:var(--border)] bg-surface text-muted hover:text-ink'
               }`}
             >
-              <Grid className="h-3.5 w-3.5" />
-              Grid View
+              <Layers className="h-3.5 w-3.5" strokeWidth={1.5} />
+              3D Coverflow
             </button>
           </div>
         </div>
 
         {/* Pillar Filters */}
-        <div className="flex flex-wrap items-center gap-2 mb-10" role="tablist" aria-label="Filter projects by pillar">
+        <div className="flex flex-wrap items-center gap-2 mb-8" role="tablist" aria-label="Filter projects by pillar">
           {FILTERS.map((cat) => {
             const active = projectFilter === cat;
             return (
@@ -200,13 +178,13 @@ export function ProjectsSection() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => {
-                  labAudio.playClick(690);
+                  labAudio.playClick(650);
                   setProjectFilter(cat);
                 }}
-                className={`rounded-full px-4 py-1.5 font-mono text-xs transition-all border ${
+                className={`rounded-sm px-3.5 py-1.5 font-mono text-xs border transition-colors duration-200 ${
                   active
-                    ? 'border-accent bg-accent text-slate-950 font-semibold shadow-glow-sm'
-                    : 'glass-panel border-white/10 text-muted hover:text-ink hover:border-accent/40'
+                    ? 'border-accent bg-accent text-accent-ink font-medium'
+                    : 'border-[color:var(--border)] bg-surface text-muted hover:text-ink hover:border-[color:var(--border-strong)]'
                 }`}
               >
                 {cat}
@@ -215,83 +193,114 @@ export function ProjectsSection() {
           })}
         </div>
 
-        {viewMode === 'coverflow' ? (
+        {viewMode === 'editorial' ? (
+          /* Asymmetric 12-Col Mixed Card Sizes */
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+            {filtered.map((proj, idx) => {
+              // Vary card spans intentionally: top 2 featured span 7 + 5, subsequent alternate 6/6 or 4/4/4
+              const spanClass =
+                idx === 0 && filtered.length >= 2
+                  ? 'md:col-span-7'
+                  : idx === 1 && filtered.length >= 2
+                    ? 'md:col-span-5'
+                    : idx % 5 === 2 || idx % 5 === 3
+                      ? 'md:col-span-6'
+                      : 'md:col-span-4';
+
+              return (
+                <article
+                  key={proj.id}
+                  onClick={() => setSelectedProjectId(proj.id)}
+                  className={`${spanClass} cursor-pointer lab-card lab-card-interactive rounded-lg p-5 sm:p-6 flex flex-col justify-between`}
+                >
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                      <span className="text-accent uppercase tracking-wider">{proj.categories.join(' · ')}</span>
+                      <span className="text-muted">{proj.year}</span>
+                    </div>
+
+                    {idx < 2 && <ProjectDiagramThumb project={proj} />}
+
+                    <div>
+                      <h3 className="font-display text-xl font-semibold text-ink">{proj.title}</h3>
+                      <p className="mt-1.5 text-xs sm:text-sm text-muted leading-relaxed">{proj.subtitle}</p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {proj.tags.slice(0, 4).map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-sm border border-[color:var(--border)] bg-surface-alt px-2 py-0.5 font-mono text-[10px] text-ink/90"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-5 pt-3 border-t border-[color:var(--border)] flex items-center justify-between font-mono text-xs">
+                    {proj.githubUrl !== '[Add link]' ? (
+                      <a
+                        href={proj.githubUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1.5 text-muted hover:text-accent editorial-link"
+                      >
+                        <Github className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        GitHub
+                      </a>
+                    ) : (
+                      <span className="text-muted">[Add link]</span>
+                    )}
+                    <span className="inline-flex items-center gap-1 text-accent font-medium">
+                      Abstract
+                      <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          /* 3D Coverflow View */
           <div className="relative">
-            <div
-              className="relative h-[460px] sm:h-[480px] w-full flex items-center justify-center overflow-hidden"
-              style={{ perspective: '1400px' }}
-            >
+            <div className="relative h-[430px] w-full flex items-center justify-center overflow-hidden" style={{ perspective: '1400px' }}>
               {filtered.map((proj, idx) => {
                 const offset = idx - activeIndex;
                 const absOffset = Math.abs(offset);
                 if (absOffset > 2) return null;
-
                 const isCenter = offset === 0;
-                const translateX = offset * (typeof window !== 'undefined' && window.innerWidth < 640 ? 220 : 300);
-                const translateZ = -absOffset * 165;
-                const rotateY = offset * -24;
-                const scale = isCenter ? 1 : 0.86;
-                const opacity = isCenter ? 1 : Math.max(0.32, 0.72 - absOffset * 0.22);
 
                 return (
                   <motion.article
                     key={proj.id}
-                    onClick={() => {
-                      if (!isCenter) setActiveIndex(idx);
-                      else setSelectedProjectId(proj.id);
+                    onClick={() => (!isCenter ? setActiveIndex(idx) : setSelectedProjectId(proj.id))}
+                    animate={{
+                      x: offset * (typeof window !== 'undefined' && window.innerWidth < 640 ? 220 : 300),
+                      z: -absOffset * 165,
+                      rotateY: offset * -22,
+                      scale: isCenter ? 1 : 0.86,
+                      opacity: isCenter ? 1 : Math.max(0.35, 0.72 - absOffset * 0.2),
                     }}
-                    animate={{ x: translateX, z: translateZ, rotateY, scale, opacity }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+                    transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
                     style={{ transformStyle: 'preserve-3d', zIndex: 20 - absOffset }}
-                    className={`absolute w-[310px] sm:w-[410px] cursor-pointer rounded-3xl glass-panel-glow p-5 flex flex-col justify-between ${
-                      isCenter ? 'ring-1 ring-accent/50 shadow-glow' : ''
+                    className={`absolute w-[310px] sm:w-[400px] cursor-pointer lab-card rounded-lg p-5 flex flex-col justify-between ${
+                      isCenter ? 'border-accent' : ''
                     }`}
                   >
-                    <div>
-                      <ProjectSchematicArt project={proj} />
-                      <div className="mt-4 flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] uppercase tracking-widest text-accent">
-                          {proj.categories.join(' · ')}
-                        </span>
-                        <span className="font-mono text-xs text-muted">{proj.year}</span>
+                    <div className="space-y-3">
+                      <ProjectDiagramThumb project={proj} />
+                      <div className="flex items-center justify-between font-mono text-[10px]">
+                        <span className="uppercase tracking-wider text-accent">{proj.categories.join(' · ')}</span>
+                        <span className="text-muted">{proj.year}</span>
                       </div>
-                      <h3 className="mt-1.5 font-display text-lg sm:text-xl font-bold text-ink">{proj.title}</h3>
-                      <p className="mt-1 text-xs sm:text-sm text-muted line-clamp-2">{proj.subtitle}</p>
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {proj.tags.slice(0, 4).map((tag) => (
-                          <span key={tag} className="rounded-full bg-surface-elevated/80 border border-white/10 px-2.5 py-0.5 font-mono text-[10px] text-ink/90">
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
+                      <h3 className="font-display text-lg sm:text-xl font-semibold text-ink">{proj.title}</h3>
+                      <p className="text-xs sm:text-sm text-muted line-clamp-3">{proj.subtitle}</p>
                     </div>
-
-                    <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
-                      {proj.githubUrl !== '[Add link]' ? (
-                        <a
-                          href={proj.githubUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1.5 font-mono text-xs text-muted hover:text-accent transition-colors"
-                        >
-                          <Github className="h-3.5 w-3.5" />
-                          GitHub
-                        </a>
-                      ) : (
-                        <span className="font-mono text-[11px] text-muted">[Add link]</span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedProjectId(proj.id);
-                        }}
-                        className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-accent hover:underline"
-                      >
-                        Case Study
-                        <ExternalLink className="h-3 w-3" />
-                      </button>
+                    <div className="mt-4 pt-3 border-t border-[color:var(--border)] flex items-center justify-between font-mono text-xs">
+                      <span className="text-muted">{proj.githubUrl !== '[Add link]' ? 'GitHub Linked' : '[Add link]'}</span>
+                      <span className="text-accent font-medium">Read Abstract →</span>
                     </div>
                   </motion.article>
                 );
@@ -303,59 +312,27 @@ export function ProjectsSection() {
                 type="button"
                 onClick={() => stepCarousel(-1)}
                 aria-label="Previous project"
-                className="flex h-10 w-10 items-center justify-center rounded-full glass-panel-glow text-ink hover:text-accent"
+                className="flex h-9 w-9 items-center justify-center rounded-md border border-[color:var(--border)] bg-surface text-ink hover:border-accent"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
               </button>
-              <div className="flex items-center gap-2">
-                {filtered.map((p, idx) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    aria-label={`Select ${p.title}`}
-                    onClick={() => setActiveIndex(idx)}
-                    className={`h-2 rounded-full transition-all ${idx === activeIndex ? 'w-7 bg-accent' : 'w-2 bg-white/25 hover:bg-white/45'}`}
-                  />
-                ))}
-              </div>
+              <span className="font-mono text-xs text-muted tabular-nums">
+                {activeIndex + 1} / {filtered.length}
+              </span>
               <button
                 type="button"
                 onClick={() => stepCarousel(1)}
                 aria-label="Next project"
-                className="flex h-10 w-10 items-center justify-center rounded-full glass-panel-glow text-ink hover:text-accent"
+                className="flex h-9 w-9 items-center justify-center rounded-md border border-[color:var(--border)] bg-surface text-ink hover:border-accent"
               >
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filtered.map((proj) => (
-              <article
-                key={proj.id}
-                onClick={() => setSelectedProjectId(proj.id)}
-                className="cursor-pointer rounded-3xl glass-panel-glow p-5 flex flex-col justify-between hover:-translate-y-1 transition-transform"
-              >
-                <div>
-                  <ProjectSchematicArt project={proj} />
-                  <div className="mt-4 flex items-center justify-between text-xs font-mono">
-                    <span className="text-accent">{proj.categories.join(' · ')}</span>
-                    <span className="text-muted">{proj.year}</span>
-                  </div>
-                  <h3 className="mt-1 font-display text-lg font-bold text-ink">{proj.title}</h3>
-                  <p className="mt-1 text-xs text-muted">{proj.subtitle}</p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between font-mono text-xs">
-                  <span className="text-muted">{proj.githubUrl !== '[Add link]' ? 'GitHub Linked' : '[Add link]'}</span>
-                  <span className="text-accent font-semibold">Case Study →</span>
-                </div>
-              </article>
-            ))}
           </div>
         )}
       </div>
 
-      {/* Case Study Modal */}
+      {/* Case-Study Abstract Modal */}
       <AnimatePresence>
         {activeProjectModal && (
           <motion.div
@@ -366,38 +343,39 @@ export function ProjectsSection() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedProjectId(null)}
-            className="fixed inset-0 z-[105] flex items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-6"
+            className="fixed inset-0 z-[105] flex items-center justify-center bg-black/55 p-3 sm:p-6"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 24 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl glass-panel-glow p-6 sm:p-8 space-y-6"
+              className="relative max-h-[88vh] w-full max-w-3xl overflow-y-auto lab-card rounded-lg p-6 sm:p-8 space-y-6"
             >
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start justify-between gap-4 border-b border-[color:var(--border)] pb-4">
                 <div>
-                  <span className="font-mono text-xs uppercase tracking-widest text-accent">
+                  <span className="font-mono text-xs uppercase tracking-wider text-accent">
                     {activeProjectModal.year} // {activeProjectModal.categories.join(' · ')}
                   </span>
-                  <h3 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-ink">{activeProjectModal.title}</h3>
+                  <h3 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-ink">{activeProjectModal.title}</h3>
                   <p className="mt-1 text-sm text-muted">{activeProjectModal.subtitle}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedProjectId(null)}
                   aria-label="Close case study"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full glass-panel text-ink hover:text-accent"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[color:var(--border)] bg-surface-alt text-ink hover:border-accent"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4" strokeWidth={1.5} />
                 </button>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {activeProjectModal.metrics.map((m) => (
-                  <div key={m.label} className="rounded-2xl border border-white/10 bg-surface/65 p-3.5">
+                  <div key={m.label} className="rounded-md border border-[color:var(--border)] bg-surface-alt p-3.5">
                     <p className="font-mono text-[10px] uppercase tracking-wider text-muted">{m.label}</p>
-                    <p className="mt-1 font-display text-lg font-bold text-accent">{m.value}</p>
+                    <p className="mt-1 font-display text-lg font-semibold text-accent">{m.value}</p>
                   </div>
                 ))}
               </div>
@@ -405,28 +383,31 @@ export function ProjectsSection() {
               {activeProjectModal.beforeAfter && <BeforeAfterComparison data={activeProjectModal.beforeAfter} />}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                <div className="rounded-2xl border border-white/10 bg-surface/50 p-4">
-                  <h4 className="font-mono text-xs uppercase tracking-wider text-accent mb-1.5">Problem</h4>
+                <div className="rounded-md border border-[color:var(--border)] bg-surface-alt/50 p-4">
+                  <h4 className="font-mono text-[11px] uppercase tracking-wider text-accent mb-1.5">Problem</h4>
                   <p className="text-ink/90 leading-relaxed">{activeProjectModal.problem}</p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-surface/50 p-4">
-                  <h4 className="font-mono text-xs uppercase tracking-wider text-accent mb-1.5">Approach</h4>
+                <div className="rounded-md border border-[color:var(--border)] bg-surface-alt/50 p-4">
+                  <h4 className="font-mono text-[11px] uppercase tracking-wider text-accent mb-1.5">Approach</h4>
                   <p className="text-ink/90 leading-relaxed">{activeProjectModal.approach}</p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-surface/50 p-4">
-                  <h4 className="font-mono text-xs uppercase tracking-wider text-emerald-400 mb-1.5">Results</h4>
+                <div className="rounded-md border border-[color:var(--border)] bg-surface-alt/50 p-4">
+                  <h4 className="font-mono text-[11px] uppercase tracking-wider text-[color:var(--status-ok)] mb-1.5">Results</h4>
                   <p className="text-ink/90 leading-relaxed">{activeProjectModal.results}</p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-surface/50 p-4">
-                  <h4 className="font-mono text-xs uppercase tracking-wider text-amber-400 mb-1.5">Learnings</h4>
+                <div className="rounded-md border border-[color:var(--border)] bg-surface-alt/50 p-4">
+                  <h4 className="font-mono text-[11px] uppercase tracking-wider text-[color:var(--status-warn)] mb-1.5">Learnings</h4>
                   <p className="text-ink/90 leading-relaxed">{activeProjectModal.learnings}</p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[color:var(--border)] pt-4">
                 <div className="flex flex-wrap gap-1.5">
                   {activeProjectModal.stack.map((tech) => (
-                    <span key={tech} className="rounded-full bg-accent/10 border border-accent/30 px-3 py-1 font-mono text-xs text-ink">
+                    <span
+                      key={tech}
+                      className="rounded-sm border border-[color:var(--border)] bg-surface-alt px-2.5 py-1 font-mono text-xs text-ink"
+                    >
                       {tech}
                     </span>
                   ))}
@@ -436,15 +417,13 @@ export function ProjectsSection() {
                     href={activeProjectModal.githubUrl}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 font-mono text-xs font-semibold text-slate-950"
+                    className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 font-mono text-xs font-medium text-accent-ink"
                   >
-                    <Github className="h-4 w-4" />
-                    GitHub Repository
+                    <Github className="h-4 w-4" strokeWidth={1.5} />
+                    View on GitHub
                   </a>
                 ) : (
-                  <span className="rounded-full border border-white/15 px-4 py-2 font-mono text-xs text-muted">
-                    GitHub: [Add link]
-                  </span>
+                  <span className="font-mono text-xs text-muted">GitHub: [Add link]</span>
                 )}
               </div>
             </motion.div>

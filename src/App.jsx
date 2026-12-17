@@ -4,10 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { Preloader } from './components/layout/Preloader';
-import { ShaderBackground } from './components/layout/ShaderBackground';
-import { FloatingShapes } from './components/layout/FloatingShapes';
 import { Navbar } from './components/layout/Navbar';
-import { CustomCursor } from './components/ui/CustomCursor';
 import { ToastContainer } from './components/ui/ToastContainer';
 import { HeroSection } from './components/sections/HeroSection';
 import { HighlightsStrip } from './components/sections/HighlightsStrip';
@@ -26,9 +23,7 @@ import { ContactAndFooter } from './components/sections/ContactAndFooter';
 import { AskTejasChat } from './components/utility/AskTejasChat';
 import { CommandPalette } from './components/utility/CommandPalette';
 import { KeyboardShortcutsModal } from './components/utility/KeyboardShortcutsModal';
-import { KonamiMatrixOverlay } from './components/utility/KonamiMatrixOverlay';
 import { NotFoundView } from './components/utility/NotFoundView';
-import { withViewTransition } from './utils/viewTransition';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -69,7 +64,7 @@ function PortfolioShell() {
     if (graphics.reducedMotion || is404) return undefined;
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 0.95,
       smoothWheel: true,
       wheelMultiplier: 0.95,
     });
@@ -141,24 +136,19 @@ function PortfolioShell() {
   }, [setCommandPaletteOpen, setShortcutsOpen, toggleTheme, scrollToSection]);
 
   const handleResetHome = () => {
-    withViewTransition(() => {
-      const home = window.location.pathname.startsWith('/My_Portfolio') ? '/My_Portfolio/' : '/';
-      window.history.pushState({}, '', home);
-      setIs404(false);
-    });
+    const home = window.location.pathname.startsWith('/My_Portfolio') ? '/My_Portfolio/' : '/';
+    window.history.pushState({}, '', home);
+    setIs404(false);
   };
 
   return (
-    <div className="relative min-h-screen text-ink selection:bg-accent/30">
+    <div className="relative min-h-screen bg-bg text-ink selection:bg-accent/20">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
       <Preloader />
-      <ShaderBackground />
-      <div aria-hidden="true" className="grain-overlay" />
-      <FloatingShapes />
-      <CustomCursor />
+      <div aria-hidden="true" className="paper-grain" />
 
       {!is404 ? (
         <>
@@ -186,15 +176,12 @@ function PortfolioShell() {
 
       <AskTejasChat />
       <CommandPalette
-        onTrigger404={() =>
-          withViewTransition(() => {
-            window.history.pushState({}, '', '/signal-lost-404');
-            setIs404(true);
-          })
-        }
+        onTrigger404={() => {
+          window.history.pushState({}, '', '/signal-lost-404');
+          setIs404(true);
+        }}
       />
       <KeyboardShortcutsModal />
-      <KonamiMatrixOverlay />
       <ToastContainer />
     </div>
   );

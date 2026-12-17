@@ -3,71 +3,67 @@ import { Award, Code2, ExternalLink, Linkedin, Medal } from 'lucide-react';
 import { content } from '../../data/content';
 import { SectionHeader } from '../ui/MotionPrimitives';
 
-const PILLAR_BADGE = {
-  'AI-ML': 'border-purple-500/40 bg-purple-500/15 text-purple-300',
-  Wireless: 'border-cyan-400/40 bg-cyan-400/15 text-cyan-300',
-  Semiconductors: 'border-amber-400/40 bg-amber-500/15 text-amber-300',
-};
-
 export function AchievementsSection() {
   return (
-    <section id="achievements" className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8">
+    <section id="achievements" className="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <SectionHeader
-            index="08"
-            eyebrow="Recognition & Credentials"
-            title="Certificates & Achievements Wall"
-            subtitle="Fellowships, IEEE authorship, internships (Indian Navy, IIIT-Delhi, SkillCraft), hackathons, Olympiads, and 200+ DSA."
-          />
+          <div className="flex-1">
+            <SectionHeader
+              index="08"
+              eyebrow="Credentials & Honors"
+              title="Certificates & Achievements"
+              subtitle="Fellowships, IEEE authorship, internships (Indian Navy, IIIT-Delhi, SkillCraft), hackathons, Olympiads, and DSA."
+            />
+          </div>
 
           <a
             href={content.linkedinUrl}
             target="_blank"
             rel="noreferrer noopener"
-            className="mb-2 self-start md:self-end inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-mono text-xs font-semibold text-slate-950 shadow-glow-sm hover:brightness-110 transition-all shrink-0"
+            className="mb-10 self-start md:self-end inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 font-mono text-xs font-medium text-accent-ink hover:opacity-90 transition-opacity shrink-0"
           >
-            <Linkedin className="h-4 w-4" />
-            All Licenses &amp; Certs on LinkedIn
-            <ExternalLink className="h-3.5 w-3.5" />
+            <Linkedin className="h-3.5 w-3.5" strokeWidth={1.5} />
+            LinkedIn Certifications
+            <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
           </a>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {content.achievementsAndCerts.map((item) => {
+        <div className="lab-card rounded-lg divide-y divide-[color:var(--border)]">
+          {content.achievementsAndCerts.map((item, idx) => {
             const Icon = item.kind === 'Coding' ? Code2 : item.kind === 'Certification' ? Award : Medal;
             return (
               <div
                 key={item.title}
-                className="group rounded-3xl glass-panel-glow p-5 flex flex-col justify-between transition-transform duration-300 hover:scale-[1.03]"
+                className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center hover:bg-surface-alt/50 transition-colors"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] ${PILLAR_BADGE[item.pillar] || ''}`}>
-                      <Icon className="h-3 w-3" />
-                      {item.kind}
-                    </span>
-                    <span className="rounded-full bg-surface-elevated border border-white/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-accent">
-                      {item.badge}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-base sm:text-lg font-bold text-ink leading-snug">{item.title}</h3>
-                  <p className="mt-1.5 text-xs sm:text-sm text-muted">{item.subtitle}</p>
+                <div className="md:col-span-3 flex items-center gap-2.5 font-mono text-[11px] text-muted">
+                  <span className="text-accent font-semibold">0{idx + 1}</span>
+                  <Icon className="h-3.5 w-3.5 text-accent" strokeWidth={1.5} />
+                  <span className="uppercase tracking-wider">{item.kind}</span>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-white/10">
+                <div className="md:col-span-6">
+                  <h3 className="font-display text-base sm:text-lg font-semibold text-ink">{item.title}</h3>
+                  <p className="text-xs sm:text-sm text-muted mt-0.5">{item.subtitle}</p>
+                </div>
+
+                <div className="md:col-span-3 flex flex-wrap md:justify-end items-center gap-3 font-mono text-xs">
+                  <span className="rounded-sm border border-[color:var(--border)] bg-surface-alt px-2.5 py-0.5 text-[10px] text-ink">
+                    {item.badge}
+                  </span>
                   {item.url !== '[Add link]' ? (
                     <a
                       href={item.url}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="inline-flex items-center gap-1.5 font-mono text-xs text-accent hover:underline"
+                      className="inline-flex items-center gap-1 text-accent editorial-link"
                     >
-                      {item.url.includes('linkedin.com') ? 'Verify on LinkedIn' : 'View Credential / Proof'}
-                      <ExternalLink className="h-3 w-3" />
+                      {item.url.includes('linkedin.com') ? 'LinkedIn' : 'Verify'}
+                      <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
                     </a>
                   ) : (
-                    <span className="font-mono text-[11px] text-muted">Credential: [Add link]</span>
+                    <span className="text-[11px] text-muted">[Add link]</span>
                   )}
                 </div>
               </div>

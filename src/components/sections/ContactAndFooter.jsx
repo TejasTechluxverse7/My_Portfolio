@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Check, Code2, Copy, Github, Linkedin, Mail, Rocket, Send } from 'lucide-react';
+import { ArrowUp, Check, Code2, Copy, Github, Linkedin, Mail, Send } from 'lucide-react';
 import { content } from '../../data/content';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { MagneticButton, SectionHeader } from '../ui/MotionPrimitives';
-import { Contact3DBackground } from '../three/Contact3DBackground';
 import { labAudio } from '../../utils/sound';
 
 export function ContactAndFooter() {
@@ -15,7 +13,6 @@ export function ContactAndFooter() {
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [istClock, setIstClock] = useState('');
-  const [rocketLaunching, setRocketLaunching] = useState(false);
 
   useEffect(() => {
     const updateClock = () => {
@@ -51,7 +48,7 @@ export function ContactAndFooter() {
     if (!validate()) return;
     labAudio.playSuccess();
     setSubmitted(true);
-    addToast('Message ready! Send via your email client or copy email address.', 'success');
+    addToast('Message formatted. Launch email client or copy address.', 'success');
   };
 
   const handleCopyEmail = () => {
@@ -60,216 +57,165 @@ export function ContactAndFooter() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleLaunchTop = () => {
-    setRocketLaunching(true);
-    scrollToSection('hero');
-    setTimeout(() => setRocketLaunching(false), 900);
-  };
-
-  const confettiDots = [
-    { x: -65, y: -48, color: '#22d3ee' },
-    { x: 68, y: -52, color: '#a855f7' },
-    { x: -42, y: -74, color: '#f59e0b' },
-    { x: 46, y: -72, color: '#22d3ee' },
-    { x: 0, y: -82, color: '#a855f7' },
-  ];
-
   return (
     <>
-      <section id="contact" className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8">
+      <section id="contact" className="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8 notebook-dots border-t border-[color:var(--border)]">
         <div className="mx-auto max-w-7xl">
           <SectionHeader
             index="12"
-            eyebrow="Contact"
-            title="Collaborate & Connect"
-            subtitle="Open to research, ML engineering, wireless V2X, and semiconductor internship or 2027 opportunities."
+            eyebrow="Correspondence"
+            title="Contact"
+            subtitle="Reach out regarding VLC-RF research, Sentaurus TCAD modeling, ML engineering, or internship opportunities."
           />
 
-          <div className="relative rounded-3xl glass-panel-glow p-6 sm:p-10 overflow-hidden">
-            <Contact3DBackground />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-5 lab-card rounded-lg p-6 space-y-5">
+              <h3 className="font-display text-2xl font-semibold text-ink">Direct Channels</h3>
+              <p className="text-sm text-muted leading-relaxed">
+                Available for research collaborations, technical discussions, and 2027 engineering opportunities.
+              </p>
 
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-5 space-y-5">
-                <h3 className="font-display text-2xl font-bold text-ink">Direct Channels</h3>
-                <p className="text-sm text-muted leading-relaxed">
-                  Reach out via email, LinkedIn, or GitHub regarding VLC-RF research, Sentaurus TCAD simulation, or ML projects.
-                </p>
+              <div className="flex items-center justify-between gap-2 rounded-md border border-[color:var(--border)] bg-surface-alt px-3.5 py-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Mail className="h-4 w-4 text-accent shrink-0" strokeWidth={1.5} />
+                  <span className="font-mono text-xs sm:text-sm text-ink truncate">{content.contactEmail}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label="Copy email address"
+                  className="inline-flex items-center gap-1 rounded-sm border border-accent/40 bg-surface px-2.5 py-1 font-mono text-[11px] text-accent hover:bg-accent hover:text-accent-ink transition-colors"
+                >
+                  {copied ? <Check className="h-3 w-3" strokeWidth={1.5} /> : <Copy className="h-3 w-3" strokeWidth={1.5} />}
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
+              </div>
 
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2 rounded-2xl glass-panel px-4 py-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Mail className="h-4 w-4 text-accent shrink-0" />
-                      <span className="font-mono text-xs sm:text-sm text-ink truncate">{content.contactEmail}</span>
-                    </div>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { icon: Linkedin, label: 'LinkedIn', url: content.socials[0].url },
+                  { icon: Github, label: 'GitHub', url: content.socials[1].url },
+                  { icon: Code2, label: 'LeetCode', url: content.socials[2].url },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <a
+                      key={item.label}
+                      href={item.url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex items-center gap-1.5 rounded-sm border border-[color:var(--border)] bg-surface px-3.5 py-1.5 font-mono text-xs text-ink hover:border-accent hover:text-accent"
+                    >
+                      <Icon className="h-3.5 w-3.5 text-accent" strokeWidth={1.5} />
+                      {item.label}
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              {submitted ? (
+                <div className="lab-card rounded-lg p-8 text-center space-y-4">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md border border-accent bg-accent/10 text-accent">
+                    <Send className="h-5 w-5" strokeWidth={1.5} />
+                  </div>
+                  <h4 className="font-display text-2xl font-semibold text-ink">Draft Prepared</h4>
+                  <p className="text-sm text-muted max-w-md mx-auto">
+                    Thank you, <span className="text-ink font-medium">{form.name}</span>. Open your mail client below or write to{' '}
+                    <code className="text-accent">{content.contactEmail}</code>.
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-3 pt-2">
+                    <a
+                      href={`mailto:${content.contactEmail}?subject=${encodeURIComponent(form.subject || `Inquiry from ${form.name}`)}&body=${encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`)}`}
+                      className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2 font-mono text-xs font-medium text-accent-ink"
+                    >
+                      Open Email Client
+                    </a>
                     <button
                       type="button"
-                      onClick={handleCopyEmail}
-                      aria-label="Copy email address"
-                      className="inline-flex items-center gap-1 rounded-full bg-accent/15 border border-accent/40 px-3 py-1 font-mono text-[11px] text-accent hover:bg-accent hover:text-slate-950 transition-colors"
+                      onClick={() => {
+                        setSubmitted(false);
+                        setForm({ name: '', email: '', subject: '', message: '' });
+                      }}
+                      className="rounded-md border border-[color:var(--border-strong)] bg-surface px-5 py-2 font-mono text-xs text-ink"
                     >
-                      {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                      {copied ? 'Copied' : 'Copy'}
+                      Reset Form
                     </button>
                   </div>
                 </div>
-
-                <div className="flex flex-wrap gap-2.5 pt-1">
-                  {[
-                    { icon: Linkedin, label: 'LinkedIn', url: content.socials[0].url },
-                    { icon: Github, label: 'GitHub', url: content.socials[1].url },
-                    { icon: Code2, label: 'LeetCode', url: content.socials[2].url },
-                  ].map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <a
-                        key={item.label}
-                        href={item.url}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="inline-flex items-center gap-1.5 rounded-full glass-panel px-4 py-2 font-mono text-xs text-ink hover:text-accent hover:border-accent/50"
-                      >
-                        <Icon className="h-3.5 w-3.5 text-accent" />
-                        {item.label}
-                      </a>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="lg:col-span-7">
-                {submitted ? (
-                  <div className="relative rounded-3xl glass-panel p-8 sm:p-10 text-center space-y-4 overflow-hidden">
-                    <div className="relative inline-flex items-center justify-center">
-                      {confettiDots.map((dot, idx) => (
-                        <motion.span
-                          key={idx}
-                          initial={{ x: 0, y: 0, opacity: 1, scale: 0 }}
-                          animate={{ x: dot.x, y: dot.y, opacity: 0, scale: 1.4 }}
-                          transition={{ duration: 0.9, ease: 'easeOut' }}
-                          className="absolute h-2.5 w-2.5 rounded-full"
-                          style={{ backgroundColor: dot.color }}
+              ) : (
+                <form onSubmit={handleSubmit} noValidate className="lab-card rounded-lg p-6 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {[
+                      { id: 'name', label: 'Name', type: 'text' },
+                      { id: 'email', label: 'Email', type: 'email' },
+                    ].map((field) => (
+                      <div key={field.id} className="space-y-1">
+                        <label htmlFor={`contact-${field.id}`} className="font-mono text-[11px] uppercase tracking-wider text-muted block">
+                          {field.label}
+                        </label>
+                        <input
+                          id={`contact-${field.id}`}
+                          type={field.type}
+                          value={form[field.id]}
+                          onChange={(e) => setForm((f) => ({ ...f, [field.id]: e.target.value }))}
+                          className="w-full rounded-md border border-[color:var(--border)] bg-surface-alt/50 px-3.5 py-2 text-sm text-ink focus:border-accent focus:outline-none"
                         />
-                      ))}
-                      <motion.div
-                        initial={{ x: -24, y: 20, scale: 0.8 }}
-                        animate={{ x: 0, y: 0, scale: 1 }}
-                        transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-                        className="flex h-16 w-16 items-center justify-center rounded-full bg-accent/20 border border-accent text-accent shadow-glow"
-                      >
-                        <Send className="h-7 w-7" />
-                      </motion.div>
-                    </div>
-
-                    <h4 className="font-display text-2xl font-bold text-ink">Message Prepared!</h4>
-                    <p className="text-sm text-muted max-w-md mx-auto">
-                      Thanks, <span className="text-ink font-medium">{form.name}</span>. Launch your email client below or copy{' '}
-                      <code className="text-accent">{content.contactEmail}</code>.
-                    </p>
-                    <div className="flex flex-wrap justify-center gap-3 pt-2">
-                      <a
-                        href={`mailto:${content.contactEmail}?subject=${encodeURIComponent(form.subject || `Portfolio Inquiry from ${form.name}`)}&body=${encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`)}`}
-                        className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-mono text-xs font-semibold text-slate-950"
-                      >
-                        Open Email App
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSubmitted(false);
-                          setForm({ name: '', email: '', subject: '', message: '' });
-                        }}
-                        className="rounded-full border border-white/15 px-5 py-2.5 font-mono text-xs text-ink"
-                      >
-                        Send Another
-                      </button>
-                    </div>
+                        {errors[field.id] && <p className="font-mono text-[11px] text-[color:var(--status-err)]">{errors[field.id]}</p>}
+                      </div>
+                    ))}
                   </div>
-                ) : (
-                  <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-3xl glass-panel p-5 sm:p-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {[
-                        { id: 'name', label: 'Your Name', type: 'text' },
-                        { id: 'email', label: 'Email Address', type: 'email' },
-                      ].map((field) => (
-                        <div key={field.id} className="relative">
-                          <input
-                            id={`contact-${field.id}`}
-                            type={field.type}
-                            placeholder=" "
-                            value={form[field.id]}
-                            onChange={(e) => setForm((f) => ({ ...f, [field.id]: e.target.value }))}
-                            className="peer w-full rounded-xl border border-white/15 bg-bg/65 px-4 pt-5 pb-2 text-sm text-ink focus:border-accent focus:outline-none"
-                          />
-                          <label
-                            htmlFor={`contact-${field.id}`}
-                            className="pointer-events-none absolute left-4 top-2 font-mono text-[10px] uppercase tracking-wider text-accent transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-xs peer-placeholder-shown:text-muted peer-focus:top-2 peer-focus:text-[10px] peer-focus:text-accent"
-                          >
-                            {field.label}
-                          </label>
-                          {errors[field.id] && <p className="mt-1 font-mono text-[11px] text-rose-400">{errors[field.id]}</p>}
-                        </div>
-                      ))}
-                    </div>
 
-                    <div className="relative">
-                      <input
-                        id="contact-subject"
-                        type="text"
-                        placeholder=" "
-                        value={form.subject}
-                        onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
-                        className="peer w-full rounded-xl border border-white/15 bg-bg/65 px-4 pt-5 pb-2 text-sm text-ink focus:border-accent focus:outline-none"
-                      />
-                      <label
-                        htmlFor="contact-subject"
-                        className="pointer-events-none absolute left-4 top-2 font-mono text-[10px] uppercase tracking-wider text-accent transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-xs peer-placeholder-shown:text-muted peer-focus:top-2 peer-focus:text-[10px] peer-focus:text-accent"
-                      >
-                        Subject (Optional)
-                      </label>
-                    </div>
+                  <div className="space-y-1">
+                    <label htmlFor="contact-subject" className="font-mono text-[11px] uppercase tracking-wider text-muted block">
+                      Subject (Optional)
+                    </label>
+                    <input
+                      id="contact-subject"
+                      type="text"
+                      value={form.subject}
+                      onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
+                      className="w-full rounded-md border border-[color:var(--border)] bg-surface-alt/50 px-3.5 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                    />
+                  </div>
 
-                    <div className="relative">
-                      <textarea
-                        id="contact-message"
-                        rows={4}
-                        placeholder=" "
-                        value={form.message}
-                        onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
-                        className="peer w-full rounded-xl border border-white/15 bg-bg/65 px-4 pt-6 pb-2 text-sm text-ink focus:border-accent focus:outline-none resize-none"
-                      />
-                      <label
-                        htmlFor="contact-message"
-                        className="pointer-events-none absolute left-4 top-2 font-mono text-[10px] uppercase tracking-wider text-accent transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-xs peer-placeholder-shown:text-muted peer-focus:top-2 peer-focus:text-[10px] peer-focus:text-accent"
-                      >
-                        Message
-                      </label>
-                      {errors.message && <p className="mt-1 font-mono text-[11px] text-rose-400">{errors.message}</p>}
-                    </div>
+                  <div className="space-y-1">
+                    <label htmlFor="contact-message" className="font-mono text-[11px] uppercase tracking-wider text-muted block">
+                      Message
+                    </label>
+                    <textarea
+                      id="contact-message"
+                      rows={4}
+                      value={form.message}
+                      onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
+                      className="w-full rounded-md border border-[color:var(--border)] bg-surface-alt/50 px-3.5 py-2 text-sm text-ink focus:border-accent focus:outline-none resize-none"
+                    />
+                    {errors.message && <p className="font-mono text-[11px] text-[color:var(--status-err)]">{errors.message}</p>}
+                  </div>
 
-                    <MagneticButton
-                      type="submit"
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-accent px-7 py-3 font-mono text-xs sm:text-sm font-semibold text-slate-950 shadow-glow hover:brightness-110 transition-all"
-                    >
-                      <Send className="h-4 w-4" />
-                      Send Message
-                    </MagneticButton>
-                  </form>
-                )}
-              </div>
+                  <MagneticButton
+                    type="submit"
+                    className="inline-flex items-center gap-2 rounded-md bg-accent px-6 py-2.5 font-mono text-xs font-medium text-accent-ink hover:opacity-90"
+                  >
+                    <Send className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    Prepare Message
+                  </MagneticButton>
+                </form>
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="relative border-t border-white/10 bg-bg/80 backdrop-blur-lg py-10 px-4 sm:px-6 lg:px-8 no-print">
-        <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-between gap-6">
+      <footer className="relative bg-surface border-t border-[color:var(--border)] py-8 px-4 sm:px-6 lg:px-8 no-print">
+        <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="text-center md:text-left">
-            <p className="font-display font-bold text-ink">
-              © 2026 <span className="text-accent">{content.name}</span>
+            <p className="font-display text-base font-semibold text-ink">
+              © 2026 {content.name}
             </p>
-            <p className="mt-1 font-mono text-xs text-muted">
-              {content.tagline} · Live IST: <span className="text-ink">{istClock}</span>
+            <p className="mt-0.5 font-mono text-xs text-muted">
+              {content.tagline} · Delhi Time: <span className="text-ink">{istClock}</span>
             </p>
           </div>
 
@@ -279,7 +225,7 @@ export function ContactAndFooter() {
                 key={sec}
                 type="button"
                 onClick={() => scrollToSection(sec)}
-                className="uppercase tracking-wider text-muted hover:text-accent lab-underline transition-colors"
+                className="uppercase tracking-wider text-muted hover:text-accent editorial-link transition-colors"
               >
                 {sec}
               </button>
@@ -288,16 +234,12 @@ export function ContactAndFooter() {
 
           <button
             type="button"
-            onClick={handleLaunchTop}
+            onClick={() => scrollToSection('hero')}
             aria-label="Back to top"
-            className="group inline-flex items-center gap-2 rounded-full glass-panel-glow px-4 py-2 font-mono text-xs text-ink hover:text-accent"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[color:var(--border)] bg-surface-alt px-3.5 py-1.5 font-mono text-xs text-ink hover:border-accent"
           >
-            <Rocket
-              className={`h-4 w-4 text-accent transition-transform duration-500 ${
-                rocketLaunching ? '-translate-y-4 rotate-12 scale-125' : 'group-hover:-translate-y-1'
-              }`}
-            />
-            <span>Top</span>
+            <ArrowUp className="h-3.5 w-3.5 text-accent" strokeWidth={1.5} />
+            Top
           </button>
         </div>
       </footer>

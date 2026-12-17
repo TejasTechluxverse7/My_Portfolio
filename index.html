@@ -1,8 +1,21 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-accent="cyan" data-pillar="all">
+<html lang="en" data-theme="light" data-pillar="all">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('tvk-theme');
+          var theme = saved === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#131513' : '#f6f4ef');
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
     <title>Tejas Vilas Kondhalkar — AI/ML, Wireless &amp; Semiconductor Engineer</title>
     <link rel="canonical" href="https://tejastechluxverse7.github.io/My_Portfolio/" />
     <meta
@@ -14,7 +27,7 @@
       content="VLC-RF, vehicular networks, post-quantum security, link selection, Synopsys Sentaurus TCAD, MOSFET, IPMS, PRP/HSR, TSN, XGBoost, Random Forest, PyTorch"
     />
     <meta name="author" content="Tejas Vilas Kondhalkar" />
-    <meta name="theme-color" content="#060911" />
+    <meta name="theme-color" content="#f6f4ef" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -22,7 +35,7 @@
     <meta property="og:title" content="Tejas Vilas Kondhalkar — AI/ML, Wireless &amp; Semiconductor Engineer" />
     <meta
       property="og:description"
-      content="Where Wireless, Silicon and Intelligence Meet. Interactive 3D portfolio and browser ECE/ML lab by Tejas Vilas Kondhalkar (B.Tech ECE + AI/ML Minor, University of Delhi)."
+      content="Where Wireless, Silicon and Intelligence Meet. Research notebook portfolio and browser lab by Tejas Vilas Kondhalkar (B.Tech ECE + AI/ML Minor, University of Delhi)."
     />
     <meta property="og:image" content="https://tejastechluxverse7.github.io/My_Portfolio/og-preview.png" />
     <meta property="og:image:width" content="1200" />
@@ -33,7 +46,7 @@
     <meta name="twitter:title" content="Tejas Vilas Kondhalkar — AI/ML, Wireless &amp; Semiconductor Engineer" />
     <meta
       name="twitter:description"
-      content="Where Wireless, Silicon and Intelligence Meet. Explore 3D platoon/MOSFET/ML simulations, research papers, and interactive labs."
+      content="Where Wireless, Silicon and Intelligence Meet. Research publications, 3D simulations, and interactive ECE/ML instruments."
     />
     <meta name="twitter:image" content="https://tejastechluxverse7.github.io/My_Portfolio/og-preview.png" />
 
@@ -43,7 +56,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
 
-    <!-- Structured Data (JSON-LD Person Schema — no phone exposed publicly) -->
+    <!-- Structured Data (JSON-LD Person Schema) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -83,7 +96,7 @@
       }
     </script>
   </head>
-  <body class="antialiased selection:bg-accent/30 selection:text-ink">
+  <body class="antialiased selection:bg-accent/20 selection:text-ink">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

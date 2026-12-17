@@ -10,39 +10,41 @@ export function ResumeSection() {
   return (
     <section id="resume" className="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <SectionHeader
-            index="11"
-            eyebrow="Curriculum Vitae"
-            title="Resume Preview & Print Layout"
-            subtitle="Download the updated PDF or print the clean single-page dossier."
-          />
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-2">
+          <div className="flex-1">
+            <SectionHeader
+              index="11"
+              eyebrow="Curriculum Vitae"
+              title="Resume & Printable Dossier"
+              subtitle="Download the PDF or print a light-paper technical summary."
+            />
+          </div>
 
-          <div className="flex flex-wrap gap-2.5 mb-2 no-print">
+          <div className="flex flex-wrap gap-2.5 mb-10 no-print">
             <MagneticButton
               as="a"
               href={content.resumeUrl}
               download="Tejas_Vilas_Kondhalkar_Resume.pdf"
               onClick={() => addToast('Downloading updated TejasResume_cs.pdf', 'success')}
-              className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-mono text-xs font-semibold text-slate-950 shadow-glow-sm"
+              className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 font-mono text-xs font-medium text-accent-ink"
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
               Download PDF
             </MagneticButton>
             <MagneticButton
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-full glass-panel-glow px-5 py-2.5 font-mono text-xs font-semibold text-ink hover:text-accent"
+              className="inline-flex items-center gap-2 rounded-md border border-[color:var(--border-strong)] bg-surface px-4 py-2 font-mono text-xs font-medium text-ink hover:border-accent"
             >
-              <Printer className="h-4 w-4 text-accent" />
-              Print Layout
+              <Printer className="h-3.5 w-3.5 text-accent" strokeWidth={1.5} />
+              Print Light CV
             </MagneticButton>
           </div>
         </div>
 
-        <div id="resume-printable" className="rounded-3xl glass-panel-glow p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/15 pb-5">
+        <div id="resume-printable" className="lab-card rounded-lg p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[color:var(--border)] pb-5">
             <div>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-ink">{content.name}</h3>
+              <h3 className="font-display text-2xl sm:text-3xl font-semibold text-ink">{content.name}</h3>
               <p className="font-mono text-xs text-accent mt-1">{content.headline}</p>
             </div>
             <div className="font-mono text-xs text-muted sm:text-right space-y-0.5">
@@ -55,14 +57,14 @@ export function ResumeSection() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs sm:text-sm">
             <div className="space-y-4">
               <div>
-                <h4 className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Education</h4>
+                <h4 className="font-mono text-[11px] uppercase tracking-wider text-accent mb-1.5">Education</h4>
                 <p className="font-semibold text-ink">{content.degree}</p>
                 <p className="text-muted">
                   {content.minor} · {content.university} (Expected {content.graduationYear})
                 </p>
               </div>
               <div>
-                <h4 className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Research &amp; Publications</h4>
+                <h4 className="font-mono text-[11px] uppercase tracking-wider text-accent mb-1.5">Research &amp; Publications</h4>
                 <ul className="space-y-1.5 text-muted">
                   {content.publications.map((p) => (
                     <li key={p.id}>
@@ -75,7 +77,7 @@ export function ResumeSection() {
 
             <div className="space-y-4">
               <div>
-                <h4 className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Internships &amp; Fellowship</h4>
+                <h4 className="font-mono text-[11px] uppercase tracking-wider text-accent mb-1.5">Internships &amp; Fellowship</h4>
                 <ul className="space-y-1.5 text-muted">
                   {content.experience.map((e) => (
                     <li key={e.id}>
@@ -85,8 +87,8 @@ export function ResumeSection() {
                 </ul>
               </div>
               <div>
-                <h4 className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Key Projects</h4>
-                <p className="text-muted">{content.projects.map((p) => p.title).join(' · ')}</p>
+                <h4 className="font-mono text-[11px] uppercase tracking-wider text-accent mb-1.5">Selected Projects</h4>
+                <p className="text-muted leading-relaxed">{content.projects.slice(0, 7).map((p) => p.title).join(' · ')}</p>
               </div>
             </div>
           </div>

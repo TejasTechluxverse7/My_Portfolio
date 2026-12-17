@@ -17,7 +17,7 @@ export function Preloader({ onComplete }) {
 
     let val = 0;
     const interval = setInterval(() => {
-      val += val < 58 ? 10 : val < 88 ? 6 : 4;
+      val += val < 60 ? 12 : 8;
       if (val >= 100) {
         val = 100;
         setProgress(100);
@@ -25,11 +25,11 @@ export function Preloader({ onComplete }) {
         setTimeout(() => {
           setDone(true);
           onComplete?.();
-        }, 220);
+        }, 180);
       } else {
         setProgress(val);
       }
-    }, 30);
+    }, 28);
 
     const onKey = (e) => {
       if (e.key === 'Escape') {
@@ -51,69 +51,43 @@ export function Preloader({ onComplete }) {
       {!done && (
         <motion.div
           role="status"
-          aria-label="Loading engineering portfolio"
+          aria-label="Loading research portfolio"
           initial={{ opacity: 1 }}
           exit={{
             clipPath: 'inset(0% 0% 100% 0%)',
             opacity: 0,
-            transition: { duration: 0.58, ease: [0.22, 1, 0.36, 1] },
+            transition: { duration: 0.45, ease: [0.2, 0.8, 0.2, 1] },
           }}
-          className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-[#060911] text-slate-100 px-6"
+          className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-bg text-ink px-6 notebook-grid"
         >
-          <div className="absolute inset-0 pcb-grid-bg opacity-35" />
-
-          <motion.div
-            initial={{ scale: 0.92, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.4 }}
-            className="relative flex flex-col items-center gap-6"
-          >
-            {/* Tri-Pillar Orbiting Die Logo */}
-            <div className="relative flex h-24 w-24 items-center justify-center">
-              <svg viewBox="0 0 96 96" className="h-24 w-24" aria-hidden="true">
-                <circle cx="48" cy="48" r="40" fill="none" stroke="rgba(34,211,238,0.28)" strokeWidth="1.5" strokeDasharray="6 4" />
-                <circle cx="48" cy="10" r="4.5" fill="#22d3ee" />
-                <circle cx="81" cy="67" r="4.5" fill="#a855f7" />
-                <circle cx="15" cy="67" r="4.5" fill="#f59e0b" />
-                <rect x="25" y="25" width="46" height="46" rx="10" fill="#0d1526" stroke="#22d3ee" strokeWidth="1.8" />
-                <motion.rect
-                  x="31"
-                  y="31"
-                  width="34"
-                  height="34"
-                  rx="6"
-                  fill="none"
-                  stroke="#a855f7"
-                  strokeWidth="1.5"
-                  strokeDasharray="136"
-                  animate={{ strokeDashoffset: [136, 0] }}
-                  transition={{ duration: 0.85, ease: 'easeInOut' }}
-                />
-              </svg>
-              <span className="absolute font-mono text-sm font-bold tracking-widest text-white">
+          <div className="relative flex flex-col items-center gap-5 max-w-xs w-full">
+            <svg viewBox="0 0 80 80" className="h-16 w-16 text-accent" aria-hidden="true">
+              <rect x="14" y="14" width="52" height="52" rx="4" fill="rgb(var(--surface-rgb))" stroke="currentColor" strokeWidth="1.5" />
+              <line x1="26" y1="6" x2="26" y2="14" stroke="currentColor" strokeWidth="1.5" />
+              <line x1="40" y1="6" x2="40" y2="14" stroke="currentColor" strokeWidth="1.5" />
+              <line x1="54" y1="6" x2="54" y2="14" stroke="currentColor" strokeWidth="1.5" />
+              <line x1="26" y1="66" x2="26" y2="74" stroke="currentColor" strokeWidth="1.5" />
+              <line x1="40" y1="66" x2="40" y2="74" stroke="currentColor" strokeWidth="1.5" />
+              <line x1="54" y1="66" x2="54" y2="74" stroke="currentColor" strokeWidth="1.5" />
+              <text x="40" y="44" textAnchor="middle" fill="rgb(var(--text-rgb))" fontSize="13" fontFamily="monospace" fontWeight="600">
                 {content.monogram}
-              </span>
+              </text>
+            </svg>
+
+            <div className="text-center space-y-1">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
+                Wireless · Silicon · Intelligence
+              </p>
+              <p className="font-display text-xl font-semibold text-ink">{content.name}</p>
             </div>
 
-            <div className="text-center space-y-1.5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-cyan-300">
-                WIRELESS · SILICON · INTELLIGENCE
-              </p>
-              <p className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
-                {content.name}
-              </p>
-            </div>
-
-            <div className="w-64 sm:w-72 space-y-2">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#a855f7] via-[#22d3ee] to-[#f59e0b] transition-all duration-100"
-                  style={{ width: `${progress}%` }}
-                />
+            <div className="w-full space-y-1.5">
+              <div className="h-1 w-full overflow-hidden rounded-sm bg-surface-alt border border-[color:var(--border)]">
+                <div className="h-full bg-accent transition-all duration-100" style={{ width: `${progress}%` }} />
               </div>
-              <div className="flex items-center justify-between font-mono text-xs text-slate-400">
-                <span>AI/ML · V2X · TCAD</span>
-                <span className="text-cyan-300 font-semibold tabular-nums">{progress}%</span>
+              <div className="flex items-center justify-between font-mono text-[11px] text-muted">
+                <span>Lab Notebook</span>
+                <span className="text-ink tabular-nums">{progress}%</span>
               </div>
             </div>
 
@@ -123,11 +97,11 @@ export function Preloader({ onComplete }) {
                 setDone(true);
                 onComplete?.();
               }}
-              className="mt-1 font-mono text-[11px] uppercase tracking-widest text-slate-400 hover:text-cyan-300 transition-colors"
+              className="font-mono text-[11px] text-muted hover:text-accent transition-colors"
             >
-              Skip Boot [Esc]
+              Skip [Esc]
             </button>
-          </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

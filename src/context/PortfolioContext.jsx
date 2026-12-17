@@ -1,35 +1,38 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { labAudio } from '../utils/sound';
-import { withViewTransition } from '../utils/viewTransition';
 import { useGraphicsMode } from '../hooks/useGraphicsMode';
 
 const PortfolioContext = createContext(null);
 
-export const ACCENTS = [
-  { id: 'cyan', label: 'Wireless Cyan', swatch: '#22d3ee' },
-  { id: 'violet', label: 'AI/ML Violet', swatch: '#a855f7' },
-  { id: 'amber', label: 'Silicon Amber', swatch: '#f59e0b' },
-  { id: 'lime', label: 'Lab Lime', swatch: '#84cc16' },
-];
+function readSavedTheme() {
+  try {
+    return localStorage.getItem('tvk-theme') === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
 
-export const PILLAR_ACCENT_MAP = {
-  All: 'cyan',
-  'AI-ML': 'violet',
-  Wireless: 'cyan',
-  Semiconductors: 'amber',
-};
+function saveTheme(theme) {
+  try {
+    localStorage.setItem('tvk-theme', theme);
+  } catch {
+    // ignore storage quota / privacy mode restrictions
+  }
+}
+
+function applyThemeToDom(next) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.setAttribute('data-theme', next);
+  saveTheme(next);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute('content', next === 'dark' ? '#131513' : '#f6f4ef');
+  }
+}
 
 export function PortfolioProvider({ children }) {
-  const [theme, setThemeState] = useState(() => {
-    if (typeof window !== 'undefined') return localStorage.getItem('tvk-theme') || 'dark';
-    return 'dark';
-  });
-
-  const [accent, setAccentState] = useState(() => {
-    if (typeof window !== 'undefined') return localStorage.getItem('tvk-accent') || 'cyan';
-    return 'cyan';
-  });
-
+  // Light theme is strictly default on first visit regardless of OS setting; Dark is opt-in.
+  const [theme, setThemeState] = useState(readSavedTheme);
   const [activePillar, setActivePillarState] = useState('All'); // All | AI-ML | Wireless | Semiconductors
   const [graphicsPref, setGraphicsPref] = useState('auto');
   const graphics = useGraphicsMode(graphicsPref);
@@ -37,24 +40,17 @@ export function PortfolioProvider({ children }) {
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [projectFilter, setProjectFilter] = useState('All');
-  const [activeLabTab, setActiveLabTab] = useState('wireless'); // wireless | semiconductors | ai-ml
+  const [activeLabTab, setActiveLabTab] = useState('wireless');
   const [selectedProjectId, setSelectedProjectId] = useState(null);
 
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [konamiActive, setKonamiActive] = useState(false);
   const [toasts, setToasts] = useState([]);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('tvk-theme', theme);
+    applyThemeToDom(theme);
   }, [theme]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-accent', accent);
-    localStorage.setItem('tvk-accent', accent);
-  }, [accent]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-pillar', activePillar.toLowerCase());
@@ -65,61 +61,46 @@ export function PortfolioProvider({ children }) {
     setToasts((prev) => [...prev.slice(-3), { id, message, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3200);
+    }, 3000);
   }, []);
 
-  const setTheme = useCallback((next) => {
-    withViewTransition(() => {
-      setThemeState((prev) => (typeof next === 'function' ? next(prev) : next));
-    });
-    labAudio.playClick(580);
+  const setTheme = useCallback((nextOrUpdater) => {
+    const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const rawNext = typeof nextOrUpdater === 'function' ? nextOrUpdater(current) : nextOrUpdater;
+    const next = rawNext === 'dark' ? 'dark' : 'light';
+    applyThemeToDom(next);
+    setThemeState(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    labAudio.playClick(580);
   }, [setTheme]);
-
-  const setAccent = useCallback(
-    (nextAccent, silent = false) => {
-      withViewTransition(() => {
-        setAccentState(nextAccent);
-      });
-      labAudio.playClick(720);
-      if (!silent) addToast(`Accent switched to ${nextAccent.toUpperCase()}`, 'accent');
-    },
-    [addToast]
-  );
 
   const selectPillar = useCallback(
     (pillarId, jump = false) => {
-      withViewTransition(() => {
-        setActivePillarState(pillarId);
-        if (pillarId === 'AI-ML') {
-          setAccentState('violet');
-          setProjectFilter('AI-ML');
-          setActiveLabTab('ai-ml');
-        } else if (pillarId === 'Wireless') {
-          setAccentState('cyan');
-          setProjectFilter('Wireless');
-          setActiveLabTab('wireless');
-        } else if (pillarId === 'Semiconductors') {
-          setAccentState('amber');
-          setProjectFilter('Semiconductors');
-          setActiveLabTab('semiconductors');
-        } else {
-          setAccentState('cyan');
-          setProjectFilter('All');
-        }
-      });
-      labAudio.playClick(740);
+      setActivePillarState(pillarId);
+      if (pillarId === 'AI-ML') {
+        setProjectFilter('AI-ML');
+        setActiveLabTab('ai-ml');
+      } else if (pillarId === 'Wireless') {
+        setProjectFilter('Wireless');
+        setActiveLabTab('wireless');
+      } else if (pillarId === 'Semiconductors') {
+        setProjectFilter('Semiconductors');
+        setActiveLabTab('semiconductors');
+      } else {
+        setProjectFilter('All');
+      }
+      labAudio.playClick(680);
       addToast(
-        pillarId === 'All' ? 'Showing all three engineering pillars' : `Focused pillar: ${pillarId}`,
-        'accent'
+        pillarId === 'All' ? 'Showing all three pillars' : `Filtered view: ${pillarId}`,
+        'info'
       );
       if (jump) {
         const el = document.getElementById('projects');
         if (el) {
-          if (window.__lenis) window.__lenis.scrollTo(el, { offset: -72, duration: 1.0 });
+          if (window.__lenis) window.__lenis.scrollTo(el, { offset: -72, duration: 0.9 });
           else el.scrollIntoView({ behavior: 'smooth' });
         }
       }
@@ -131,7 +112,7 @@ export function PortfolioProvider({ children }) {
     setSoundEnabled((prev) => {
       const next = !prev;
       labAudio.setEnabled(next);
-      addToast(next ? 'Lab audio enabled' : 'Lab audio muted', 'info');
+      addToast(next ? 'Audio cues enabled' : 'Audio cues muted', 'info');
       return next;
     });
   }, [addToast]);
@@ -152,9 +133,9 @@ export function PortfolioProvider({ children }) {
   const scrollToSection = useCallback((sectionId) => {
     const el = document.getElementById(sectionId);
     if (!el) return;
-    labAudio.playClick(620);
+    labAudio.playClick(600);
     if (window.__lenis) {
-      window.__lenis.scrollTo(el, { offset: -76, duration: 1.0 });
+      window.__lenis.scrollTo(el, { offset: -72, duration: 0.9 });
     } else {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -165,10 +146,9 @@ export function PortfolioProvider({ children }) {
       setProjectFilter(filterName);
       if (filterName === 'AI-ML' || filterName === 'Wireless' || filterName === 'Semiconductors') {
         setActivePillarState(filterName);
-        setAccentState(PILLAR_ACCENT_MAP[filterName] || 'cyan');
       }
       scrollToSection('projects');
-      addToast(`Filtered projects: ${filterName}`, 'accent');
+      addToast(`Filtered projects: ${filterName}`, 'info');
     },
     [scrollToSection, addToast]
   );
@@ -186,8 +166,6 @@ export function PortfolioProvider({ children }) {
       theme,
       setTheme,
       toggleTheme,
-      accent,
-      setAccent,
       activePillar,
       selectPillar,
       graphicsPref,
@@ -209,8 +187,6 @@ export function PortfolioProvider({ children }) {
       setShortcutsOpen,
       chatOpen,
       setChatOpen,
-      konamiActive,
-      setKonamiActive,
       toasts,
       addToast,
       copyToClipboard,
@@ -222,12 +198,9 @@ export function PortfolioProvider({ children }) {
       theme,
       setTheme,
       toggleTheme,
-      accent,
-      setAccent,
       activePillar,
       selectPillar,
       graphicsPref,
-      setGraphicsPref,
       graphics,
       soundEnabled,
       toggleSound,
@@ -238,7 +211,6 @@ export function PortfolioProvider({ children }) {
       commandPaletteOpen,
       shortcutsOpen,
       chatOpen,
-      konamiActive,
       toasts,
       addToast,
       copyToClipboard,

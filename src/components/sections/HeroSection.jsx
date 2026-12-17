@@ -29,11 +29,11 @@ export function HeroSection() {
 
     let timeout;
     if (!deleting && typedText.length < target.length) {
-      timeout = setTimeout(() => setTypedText(target.slice(0, typedText.length + 1)), 36);
+      timeout = setTimeout(() => setTypedText(target.slice(0, typedText.length + 1)), 32);
     } else if (!deleting && typedText.length === target.length) {
-      timeout = setTimeout(() => setDeleting(true), 2400);
+      timeout = setTimeout(() => setDeleting(true), 2600);
     } else if (deleting && typedText.length > 0) {
-      timeout = setTimeout(() => setTypedText(target.slice(0, typedText.length - 1)), 18);
+      timeout = setTimeout(() => setTypedText(target.slice(0, typedText.length - 1)), 16);
     } else {
       setDeleting(false);
       setRoleIndex((i) => (i + 1) % roles.length);
@@ -41,99 +41,76 @@ export function HeroSection() {
     return () => clearTimeout(timeout);
   }, [typedText, deleting, roleIndex]);
 
-  const nameParts = content.name.split(' ');
   const publicSocials = content.socials.filter((s) => s.id !== 'email');
 
   return (
     <section
       id="hero"
-      className="relative min-h-screen pt-24 pb-12 sm:pt-28 sm:pb-16 px-4 sm:px-6 lg:px-8 flex flex-col justify-center"
+      className="relative pt-24 pb-12 sm:pt-28 sm:pb-16 px-4 sm:px-6 lg:px-8 notebook-grid border-b border-[color:var(--border)]"
     >
-      <div className="mx-auto w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        {/* Left: Positioning, Split-Text Name, Three Pillars & CTAs */}
-        <div className="lg:col-span-6 space-y-5">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="inline-flex items-center gap-2.5 rounded-full glass-panel-glow px-4 py-1.5"
-          >
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-            </span>
-            <span className="font-mono text-[11px] sm:text-xs font-medium text-ink">
-              {content.availabilityBadge}
-            </span>
-          </motion.div>
+      <div className="mx-auto w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        {/* Left: 7-col Editorial Engineering Intro */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
+          className="lg:col-span-7 space-y-5"
+        >
+          <div className="inline-flex items-center gap-2 rounded-sm border border-[color:var(--border)] bg-surface px-3 py-1">
+            <span className="h-2 w-2 rounded-full bg-accent" />
+            <span className="font-mono text-[11px] text-ink">{content.availabilityBadge}</span>
+          </div>
 
           <div>
-            <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] text-accent mb-2">
-              {content.university} · Class of {content.graduationYear}
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted mb-2">
+              {content.university} · Class of {content.graduationYear} · {content.location}
             </p>
-            <h1 className="font-display text-4xl sm:text-6xl xl:text-[64px] font-bold leading-[1.03] tracking-tight text-ink">
-              {nameParts.map((word, idx) => (
-                <motion.span
-                  key={word}
-                  initial={{ opacity: 0, y: 24, rotateX: 30 }}
-                  animate={{ opacity: 1, y: 0, rotateX: 0 }}
-                  transition={{ duration: 0.6, delay: 0.08 + idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                  className={`inline-block mr-3 ${idx === nameParts.length - 1 ? 'text-shimmer' : ''}`}
-                >
-                  {word}
-                </motion.span>
-              ))}
+            <h1 className="font-display text-4xl sm:text-5xl xl:text-[62px] font-semibold leading-[1.05] tracking-tight text-ink">
+              {content.name}
             </h1>
-            <p className="mt-3 font-heading text-lg sm:text-xl font-semibold text-ink/95">
+            <p className="mt-3 font-display italic text-xl sm:text-2xl text-accent">
               {content.tagline}
             </p>
           </div>
 
-          {/* Typing Line */}
-          <div className="min-h-[44px] flex items-center">
-            <p className="font-mono text-xs sm:text-sm text-accent leading-relaxed">
-              <span className="text-muted mr-2">&gt;_</span>
+          {/* Typing Spec Line */}
+          <div className="min-h-[40px] border-l-2 border-accent pl-3.5 flex items-center">
+            <p className="font-mono text-xs sm:text-sm text-ink/90 leading-relaxed">
               {typedText}
-              <span className="inline-block w-2 h-4 ml-1 bg-accent align-middle animate-pulse" aria-hidden="true" />
+              <span className="inline-block w-1.5 h-4 ml-1 bg-accent align-middle animate-pulse" aria-hidden="true" />
             </p>
           </div>
 
-          {/* Three Equal-Weight Pillar Chips */}
+          {/* Three Equal-Weight Pillar Selectors (distinguished by code, line style & 1.5px icon) */}
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => selectPillar('AI-ML')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/45 bg-purple-500/15 px-3 py-1.5 font-mono text-[11px] text-ink hover:bg-purple-500/25 transition-colors"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-purple-400" />
-              AI / Machine Learning
-            </button>
-            <button
-              type="button"
-              onClick={() => selectPillar('Wireless')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/45 bg-cyan-400/15 px-3 py-1.5 font-mono text-[11px] text-ink hover:bg-cyan-400/25 transition-colors"
-            >
-              <Radio className="h-3.5 w-3.5 text-cyan-400" />
-              Wireless &amp; Vehicular
-            </button>
-            <button
-              type="button"
-              onClick={() => selectPillar('Semiconductors')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-amber-500/15 px-3 py-1.5 font-mono text-[11px] text-ink hover:bg-amber-500/25 transition-colors"
-            >
-              <Cpu className="h-3.5 w-3.5 text-amber-400" />
-              Semiconductors &amp; TCAD
-            </button>
+            {[
+              { id: 'AI-ML', label: '01 · AI / Machine Learning', icon: Sparkles, borderStyle: 'border-solid' },
+              { id: 'Wireless', label: '02 · Wireless & Vehicular', icon: Radio, borderStyle: 'border-dashed' },
+              { id: 'Semiconductors', label: '03 · Semiconductors & TCAD', icon: Cpu, borderStyle: 'border-dotted' },
+            ].map((p) => {
+              const Icon = p.icon;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => selectPillar(p.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-sm border ${p.borderStyle} border-[color:var(--border-strong)] bg-surface px-3 py-1.5 font-mono text-[11px] text-ink hover:border-accent hover:text-accent transition-colors duration-200`}
+                >
+                  <Icon className="h-3.5 w-3.5 text-accent" strokeWidth={1.5} />
+                  {p.label}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Primary CTAs */}
+          {/* Clear Visual Hierarchy: One Primary CTA + Quiet Secondary Actions */}
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <MagneticButton
               onClick={() => scrollToSection('research')}
-              className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-xs sm:text-sm font-semibold text-slate-950 shadow-glow hover:brightness-110 transition-all"
+              className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2.5 font-mono text-xs sm:text-sm font-semibold text-accent-ink hover:opacity-90"
             >
               View Research
-              <ArrowUpRight className="h-4 w-4" />
+              <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
             </MagneticButton>
 
             <MagneticButton
@@ -141,23 +118,24 @@ export function HeroSection() {
               href={content.resumeUrl}
               download="Tejas_Vilas_Kondhalkar_Resume.pdf"
               onClick={() => addToast('Downloading updated TejasResume_cs.pdf', 'success')}
-              className="inline-flex items-center gap-2 rounded-full glass-panel-glow px-5 py-3 font-mono text-xs sm:text-sm font-semibold text-ink hover:text-accent transition-colors"
+              className="inline-flex items-center gap-2 rounded-md border border-[color:var(--border-strong)] bg-surface px-4 py-2.5 font-mono text-xs sm:text-sm font-medium text-ink hover:border-accent hover:text-accent"
             >
-              <Download className="h-4 w-4 text-accent" />
+              <Download className="h-4 w-4 text-accent" strokeWidth={1.5} />
               Download Resume
             </MagneticButton>
 
-            <MagneticButton
+            <button
+              type="button"
               onClick={() => scrollToSection('contact')}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-3 font-mono text-xs sm:text-sm font-medium text-ink hover:border-accent/60 hover:text-accent transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2.5 font-mono text-xs sm:text-sm text-muted hover:text-accent editorial-link transition-colors duration-200"
             >
-              <Mail className="h-4 w-4" />
+              <Mail className="h-4 w-4" strokeWidth={1.5} />
               Contact
-            </MagneticButton>
+            </button>
           </div>
 
-          {/* Socials: LinkedIn, GitHub, LeetCode */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          {/* Public Profiles */}
+          <div className="flex flex-wrap items-center gap-4 pt-1 border-t border-[color:var(--border)]">
             {publicSocials.map((s) => {
               const Icon = SOCIAL_ICONS[s.id] || ArrowUpRight;
               return (
@@ -166,38 +144,31 @@ export function HeroSection() {
                   href={s.url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  aria-label={`${s.label} profile`}
-                  className="inline-flex items-center gap-2 rounded-full glass-panel px-3.5 py-1.5 font-mono text-xs text-muted hover:text-ink hover:border-accent/50 transition-all"
+                  className="inline-flex items-center gap-1.5 font-mono text-xs text-muted hover:text-accent editorial-link transition-colors duration-200"
                 >
-                  <Icon className="h-3.5 w-3.5 text-accent" />
+                  <Icon className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>{s.label}</span>
                 </a>
               );
             })}
           </div>
-        </div>
-
-        {/* Right: 3-Layer 3D Scene (Platoon + MOSFET + Neural Decision Graph) */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.1 }}
-          className="lg:col-span-6"
-        >
-          <HeroThreePillarScene />
         </motion.div>
+
+        {/* Right: 5-col Restrained 3D Apparatus */}
+        <div className="lg:col-span-5">
+          <HeroThreePillarScene />
+        </div>
       </div>
 
-      {/* Scroll Cue */}
       <div className="mt-8 flex justify-center">
         <button
           type="button"
           onClick={() => scrollToSection('highlights')}
-          className="group flex flex-col items-center gap-1 font-mono text-[10px] uppercase tracking-[0.22em] text-muted hover:text-accent transition-colors"
+          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted hover:text-accent transition-colors"
           aria-label="Scroll to Highlights"
         >
-          <span>Scroll to Explore</span>
-          <ArrowDown className="h-4 w-4 animate-bounce" />
+          <span>Index</span>
+          <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.5} />
         </button>
       </div>
     </section>

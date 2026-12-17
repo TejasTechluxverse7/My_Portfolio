@@ -1,22 +1,7 @@
 import React from 'react';
-import { Award, Code2, Cpu, FileText, ShieldCheck } from 'lucide-react';
 import { content } from '../../data/content';
 import { usePortfolio } from '../../context/PortfolioContext';
-import { CountUpNumber, TiltCard } from '../ui/MotionPrimitives';
-
-const ICONS = {
-  'hl-ieee': FileText,
-  'hl-meta': Award,
-  'hl-samsung': Cpu,
-  'hl-navy': ShieldCheck,
-  'hl-dsa': Code2,
-};
-
-const COLOR_STYLES = {
-  cyan: 'border-cyan-400/35 hover:border-cyan-400/75 text-cyan-400',
-  violet: 'border-purple-500/35 hover:border-purple-500/75 text-purple-400',
-  amber: 'border-amber-400/35 hover:border-amber-400/75 text-amber-400',
-};
+import { CountUpNumber } from '../ui/MotionPrimitives';
 
 export function HighlightsStrip() {
   const { scrollToSection, selectPillar } = usePortfolio();
@@ -29,30 +14,32 @@ export function HighlightsStrip() {
   };
 
   return (
-    <section id="highlights" aria-label="Key Career Highlights" className="relative py-6 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+    <section
+      id="highlights"
+      aria-label="Key Credentials Index"
+      className="bg-surface border-b border-[color:var(--border)]"
+    >
+      <div className="mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[color:var(--border)]">
         {content.highlights.map((hl) => {
-          const Icon = ICONS[hl.id] || Award;
-          const style = COLOR_STYLES[hl.color] || COLOR_STYLES.cyan;
           const isNumeric = hl.value === '200+';
-
           return (
-            <TiltCard
+            <button
               key={hl.id}
-              maxTilt={5}
+              type="button"
               onClick={() => handleClick(hl)}
-              className={`cursor-pointer rounded-2xl glass-panel p-4 border transition-all ${style}`}
+              className="text-left px-5 py-5 hover:bg-surface-alt transition-colors duration-200 group"
             >
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted">{hl.pillar}</span>
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5">
+                <span>{hl.index} // {hl.pillar}</span>
               </div>
-              <div className="font-display text-xl font-bold text-ink">
+              <div className="font-display text-2xl font-semibold text-accent">
                 {isNumeric ? <CountUpNumber value={200} suffix="+" /> : hl.value}
               </div>
-              <p className="mt-0.5 font-mono text-xs font-semibold text-ink/90">{hl.label}</p>
-              <p className="mt-1 text-[11px] text-muted leading-snug">{hl.detail}</p>
-            </TiltCard>
+              <p className="mt-0.5 font-mono text-xs font-semibold text-ink group-hover:text-accent transition-colors">
+                {hl.label}
+              </p>
+              <p className="mt-1 text-xs text-muted leading-snug">{hl.detail}</p>
+            </button>
           );
         })}
       </div>
