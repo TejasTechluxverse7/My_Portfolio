@@ -1,0 +1,267 @@
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/sora/600.css';
+@import '@fontsource/sora/700.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/600.css';
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: rgb(var(--bg-rgb));
+    color: rgb(var(--text-rgb));
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: rgb(var(--bg-rgb));
+    color: rgb(var(--text-rgb));
+    overflow-x: hidden;
+    transition: background-color var(--duration-base) var(--ease-lab),
+      color var(--duration-base) var(--ease-lab);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  section {
+    scroll-margin-top: 6rem;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent-rgb));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* Skip to content */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: rgb(var(--accent-rgb));
+  color: #04070f;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  transition: top 160ms ease;
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+/* Glassmorphism & 1px glowing border panels */
+.glass-panel {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--duration-base) var(--ease-lab),
+    box-shadow var(--duration-base) var(--ease-lab),
+    transform var(--duration-base) var(--ease-lab),
+    background-color var(--duration-base) var(--ease-lab);
+}
+
+.glass-panel-glow {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(var(--accent-rgb), 0.24);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color var(--duration-base) var(--ease-lab),
+    box-shadow var(--duration-base) var(--ease-lab),
+    transform var(--duration-base) var(--ease-lab);
+}
+
+.glass-panel-glow:hover {
+  border-color: rgba(var(--accent-rgb), 0.56);
+  box-shadow: var(--shadow-card), 0 0 28px -8px rgba(var(--accent-rgb), 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Subtle engineering PCB grid overlay */
+.pcb-grid-bg {
+  background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Subtle static SVG grain overlay */
+.grain-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Animated gradient shimmer text */
+.text-shimmer {
+  background: linear-gradient(
+    110deg,
+    rgb(var(--accent-rgb)) 0%,
+    rgb(var(--text-rgb)) 36%,
+    rgb(var(--accent-2-rgb)) 68%,
+    rgb(var(--accent-rgb)) 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmerFlow 6.5s linear infinite;
+}
+
+@keyframes shimmerFlow {
+  to {
+    background-position: 220% center;
+  }
+}
+
+/* Infinite marquee animation */
+@keyframes marqueeLeft {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-marquee-left {
+  animation: marqueeLeft 34s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marqueeRight 38s linear infinite;
+}
+
+.marquee-track:hover .animate-marquee-left,
+.marquee-track:hover .animate-marquee-right {
+  animation-play-state: paused;
+}
+
+/* Animated link underline */
+.lab-underline {
+  position: relative;
+}
+.lab-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgb(var(--accent-rgb)), rgb(var(--accent-2-rgb)));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 280ms var(--ease-lab);
+}
+.lab-underline:hover::after,
+.lab-underline:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgb(var(--bg-rgb));
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-rgb), 0.32);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-rgb), 0.55);
+}
+
+/* View Transitions API smooth fade/morph */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Reduced motion safety */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .text-shimmer {
+    animation: none;
+  }
+}
+
+/* Printable resume layout */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print,
+  header,
+  nav,
+  canvas,
+  .grain-overlay,
+  aside {
+    display: none !important;
+  }
+  #resume-printable {
+    display: block !important;
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 20px !important;
+  }
+  #resume-printable * {
+    color: #0f172a !important;
+  }
+}
