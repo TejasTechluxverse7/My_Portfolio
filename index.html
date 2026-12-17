@@ -28,9 +28,20 @@
       content="VLC-RF, vehicular networks, post-quantum security, link selection, Synopsys Sentaurus TCAD, MOSFET, IPMS, PRP/HSR, TSN, XGBoost, Random Forest, PyTorch"
     />
     <meta name="author" content="Tejas Vilas Kondhalkar" />
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
+    <meta
+      name="googlebot"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
+    <!-- Optional: add <meta name="google-site-verification" content="YOUR_TOKEN" /> when linking Google Search Console -->
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tejas Vilas Kondhalkar — Engineering Portfolio" />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:url" content="https://tejastechluxverse7.github.io/My_Portfolio/" />
     <meta property="og:title" content="Tejas Vilas Kondhalkar — AI/ML, Wireless &amp; Semiconductor Engineer" />
     <meta
@@ -40,6 +51,10 @@
     <meta property="og:image" content="https://tejastechluxverse7.github.io/My_Portfolio/og-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Tejas Vilas Kondhalkar — Where Wireless, Silicon and Intelligence Meet. AI/ML, Wireless & Vehicular, and Semiconductors & TCAD."
+    />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -49,6 +64,7 @@
       content="Where Wireless, Silicon and Intelligence Meet. Research publications, 3D simulations, and interactive ECE/ML instruments."
     />
     <meta name="twitter:image" content="https://tejastechluxverse7.github.io/My_Portfolio/og-preview.png" />
+    <meta name="twitter:image:alt" content="Tejas Vilas Kondhalkar engineering portfolio card" />
 
     <!-- Icons & PWA -->
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -56,43 +72,112 @@
     <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
 
-    <!-- Structured Data (JSON-LD Person Schema) -->
+    <!-- Structured Data (JSON-LD Knowledge Graph: WebSite, ProfilePage, Person, ScholarlyArticles) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Tejas Vilas Kondhalkar",
-        "url": "https://tejastechluxverse7.github.io/My_Portfolio/",
-        "image": "https://tejastechluxverse7.github.io/My_Portfolio/og-preview.png",
-        "email": "tejasvilas04@gmail.com",
-        "jobTitle": "B.Tech ECE Student (AI/ML Minor) — AI/ML, Wireless & Semiconductor Engineer",
-        "affiliation": {
-          "@type": "CollegeOrUniversity",
-          "name": "Faculty of Technology, University of Delhi"
-        },
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Delhi",
-          "addressCountry": "IN"
-        },
-        "sameAs": [
-          "https://github.com/TejasTechluxverse7",
-          "https://www.linkedin.com/in/tejas-vilas-kondhalkar-98a9b41b1",
-          "https://leetcode.com/u/IfggM8K0hl/"
-        ],
-        "knowsAbout": [
-          "AI and Machine Learning",
-          "VLC-RF Vehicular Networks",
-          "Post-Quantum Security",
-          "Link Selection",
-          "Synopsys Sentaurus TCAD",
-          "MOSFET Device Simulation",
-          "IPMS",
-          "PRP/HSR",
-          "Time-Sensitive Networking",
-          "XGBoost",
-          "Random Forest",
-          "PyTorch"
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://tejastechluxverse7.github.io/My_Portfolio/#website",
+            "url": "https://tejastechluxverse7.github.io/My_Portfolio/",
+            "name": "Tejas Vilas Kondhalkar — AI/ML, Wireless & Semiconductor Engineer",
+            "description": "Personal research portfolio and interactive browser lab by Tejas Vilas Kondhalkar covering AI/Machine Learning, Hybrid RF–VLC Vehicular Communication, and Semiconductor TCAD Device Simulation.",
+            "inLanguage": "en",
+            "publisher": {
+              "@id": "https://tejastechluxverse7.github.io/My_Portfolio/#person"
+            }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://tejastechluxverse7.github.io/My_Portfolio/#profilepage",
+            "url": "https://tejastechluxverse7.github.io/My_Portfolio/",
+            "name": "Tejas Vilas Kondhalkar — Engineering Portfolio",
+            "isPartOf": {
+              "@id": "https://tejastechluxverse7.github.io/My_Portfolio/#website"
+            },
+            "mainEntity": {
+              "@id": "https://tejastechluxverse7.github.io/My_Portfolio/#person"
+            },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://tejastechluxverse7.github.io/My_Portfolio/og-preview.png"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://tejastechluxverse7.github.io/My_Portfolio/#person",
+            "name": "Tejas Vilas Kondhalkar",
+            "alternateName": ["Tejas Kondhalkar", "TejasTechluxverse7"],
+            "url": "https://tejastechluxverse7.github.io/My_Portfolio/",
+            "image": "https://tejastechluxverse7.github.io/My_Portfolio/og-preview.png",
+            "email": "tejasvilas04@gmail.com",
+            "jobTitle": "B.Tech ECE Student (AI/ML Minor) — AI/ML, Wireless & Semiconductor Engineer",
+            "description": "Final-year B.Tech Electronics & Communication Engineering student (AI/ML Minor) at Faculty of Technology, University of Delhi. IEEE DELCON 2026 published author, Samsung Fellow (Grade II, ISWDP at IISc Bengaluru), IIIT-Delhi Research Intern, Indian Navy Warship Design Bureau Intern, and Meta PyTorch OpenEnv Hackathon Finalist.",
+            "affiliation": {
+              "@type": "CollegeOrUniversity",
+              "name": "Faculty of Technology, University of Delhi"
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Delhi",
+              "addressCountry": "IN"
+            },
+            "sameAs": [
+              "https://github.com/TejasTechluxverse7",
+              "https://www.linkedin.com/in/tejas-vilas-kondhalkar-98a9b41b1",
+              "https://leetcode.com/u/IfggM8K0hl/"
+            ],
+            "award": [
+              "Finalist, Meta PyTorch OpenEnv Hackathon (31,000+ participants)",
+              "Samsung Fellow (Grade II), India Semiconductor Workforce Development Program (ISWDP)",
+              "SOF National Science Olympiad 2021-22: International Rank 121, Zonal Rank 17, School Rank 1, Medal of Distinction",
+              "SOF International Mathematics Olympiad: International Rank 1748"
+            ],
+            "knowsAbout": [
+              "AI and Machine Learning",
+              "VLC-RF Vehicular Networks",
+              "Post-Quantum Security",
+              "Link Selection",
+              "Synopsys Sentaurus TCAD",
+              "MOSFET Device Simulation",
+              "IPMS",
+              "PRP/HSR",
+              "Time-Sensitive Networking",
+              "XGBoost",
+              "Random Forest",
+              "PyTorch"
+            ]
+          },
+          {
+            "@type": "ScholarlyArticle",
+            "headline": "Utility-Driven ML-Based Adaptive Link Selection for Weather-Aware Hybrid VLC-RF Vehicular Platooning",
+            "author": [
+              { "@type": "Person", "name": "G. Singh" },
+              { "@id": "https://tejastechluxverse7.github.io/My_Portfolio/#person" },
+              { "@type": "Person", "name": "A. S. Yadav" },
+              { "@type": "Person", "name": "A. Yadav" },
+              { "@type": "Person", "name": "L. Anand" }
+            ],
+            "isPartOf": {
+              "@type": "PublicationIssue",
+              "name": "IEEE DELCON 2026, BITS Pilani"
+            },
+            "datePublished": "2026-11",
+            "url": "https://github.com/TejasTechluxverse7/Smart-v2v-Link-Selection"
+          },
+          {
+            "@type": "ScholarlyArticle",
+            "headline": "Joint Communication–Security Optimization for Post-Quantum-Secure Hybrid RF–VLC Vehicular Networks",
+            "author": {
+              "@id": "https://tejastechluxverse7.github.io/My_Portfolio/#person"
+            },
+            "isPartOf": {
+              "@type": "Periodical",
+              "name": "Vehicular Communications (Elsevier, Under review)"
+            },
+            "url": "https://github.com/TejasTechluxverse7/post-quantum-secure-rf-vlc-v2x"
+          }
         ]
       }
     </script>
