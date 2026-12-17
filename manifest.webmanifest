@@ -1,0 +1,27 @@
+{
+  "name": "Tejas Vilas Kondhalkar — ECE & AI/ML Portfolio",
+  "short_name": "Tejas Lab",
+  "description": "Interactive 3D portfolio and engineering lab of Tejas Vilas Kondhalkar, B.Tech ECE (Minor in AI/ML) at Faculty of Technology, University of Delhi.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#060911",
+  "theme_color": "#22d3ee",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
