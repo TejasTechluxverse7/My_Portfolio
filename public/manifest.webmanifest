@@ -4,8 +4,8 @@
   "description": "Interactive 3D portfolio and engineering lab of Tejas Vilas Kondhalkar, B.Tech ECE (Minor in AI/ML) at Faculty of Technology, University of Delhi.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#060911",
-  "theme_color": "#22d3ee",
+  "background_color": "#f6f4ef",
+  "theme_color": "#f6f4ef",
   "icons": [
     {
       "src": "./favicon.svg",

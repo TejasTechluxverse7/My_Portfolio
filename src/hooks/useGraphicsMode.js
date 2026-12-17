@@ -19,20 +19,13 @@ function detectWebGL() {
  * or automatically fall back to lightweight 2D Canvas hardware scenes.
  */
 export function useGraphicsMode(manualMode = 'auto') {
-  const [state, setState] = useState(() => {
-    const webgl = detectWebGL();
-    const reducedMotion =
-      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-    const lowCores = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 4) <= 2;
-    const saveData = typeof navigator !== 'undefined' && Boolean(navigator.connection?.saveData);
-    return {
-      webgl,
-      reducedMotion,
-      isMobile,
-      lowPower: !webgl || reducedMotion || lowCores || saveData,
-      dprMax: isMobile ? 1.25 : 1.75,
-    };
+  // Initialize deterministically for SSR parity, then detect client capabilities on mount.
+  const [state, setState] = useState({
+    webgl: false,
+    reducedMotion: false,
+    isMobile: false,
+    lowPower: true,
+    dprMax: 1.5,
   });
 
   useEffect(() => {
@@ -52,6 +45,7 @@ export function useGraphicsMode(manualMode = 'auto') {
       });
     };
 
+    update();
     mq.addEventListener?.('change', update);
     window.addEventListener('resize', update);
     return () => {

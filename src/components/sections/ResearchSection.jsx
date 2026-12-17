@@ -180,36 +180,38 @@ export function ResearchSection() {
                 <p className="text-sm text-ink/90">{pub.authors}</p>
                 <p className="font-mono text-xs text-accent">{pub.venue}</p>
 
-                <p className="rounded-md border border-[color:var(--border)] bg-surface-alt/60 p-3.5 text-xs sm:text-sm text-muted leading-relaxed">
-                  {pub.abstract}
-                </p>
+                {pub.abstract && !pub.abstract.trim().startsWith('[') && (
+                  <p className="rounded-md border border-[color:var(--border)] bg-surface-alt/60 p-3.5 text-xs sm:text-sm text-muted leading-relaxed">
+                    {pub.abstract}
+                  </p>
+                )}
 
-                <div className="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs">
-                  {pub.doiUrl !== '[Add DOI / PDF link]' ? (
-                    <a
-                      href={pub.doiUrl}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="inline-flex items-center gap-1 text-accent editorial-link"
-                    >
-                      DOI / PDF <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
-                    </a>
-                  ) : (
-                    <span className="text-muted">DOI / PDF: [Add link]</span>
-                  )}
+                {((pub.doiUrl && !pub.doiUrl.trim().startsWith('[')) || (pub.codeUrl && !pub.codeUrl.trim().startsWith('['))) && (
+                  <div className="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs">
+                    {pub.doiUrl && !pub.doiUrl.trim().startsWith('[') && (
+                      <a
+                        href={pub.doiUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="inline-flex items-center gap-1 text-accent editorial-link"
+                      >
+                        DOI / PDF <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
+                      </a>
+                    )}
 
-                  {pub.codeUrl && (
-                    <a
-                      href={pub.codeUrl}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="inline-flex items-center gap-1.5 text-ink hover:text-accent editorial-link"
-                    >
-                      <Github className="h-3.5 w-3.5" strokeWidth={1.5} />
-                      Simulation Code
-                    </a>
-                  )}
-                </div>
+                    {pub.codeUrl && !pub.codeUrl.trim().startsWith('[') && (
+                      <a
+                        href={pub.codeUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="inline-flex items-center gap-1.5 text-ink hover:text-accent editorial-link"
+                      >
+                        <Github className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        Simulation Code
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             </article>
           ))}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUp, Check, Code2, Copy, Github, Linkedin, Mail, Send } from 'lucide-react';
+import { AlertCircle, ArrowUp, Check, Code2, Copy, Github, Linkedin, Mail, Send } from 'lucide-react';
 import { content } from '../../data/content';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { MagneticButton, SectionHeader } from '../ui/MotionPrimitives';
@@ -8,9 +8,10 @@ import { labAudio } from '../../utils/sound';
 export function ContactAndFooter() {
   const { copyToClipboard, addToast, scrollToSection } = usePortfolio();
 
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', _gotcha: '' });
   const [errors, setErrors] = useState({});
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | mailto | error
+  const [submitError, setSubmitError] = useState('');
   const [copied, setCopied] = useState(false);
   const [istClock, setIstClock] = useState('');
 
@@ -43,12 +44,64 @@ export function ContactAndFooter() {
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const endpoint = content.contactFormEndpoint?.trim();
+  const mailtoUrl = `mailto:${content.contactEmail}?subject=${encodeURIComponent(form.subject || `Inquiry from ${form.name}`)}&body=${encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`)}`;
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
-    labAudio.playSuccess();
-    setSubmitted(true);
-    addToast('Message formatted. Launch email client or copy address.', 'success');
+
+    // Honeypot check: silently ignore bots without network call
+    if (form._gotcha) {
+      setStatus('sent');
+      return;
+    }
+
+    if (!endpoint) {
+      labAudio.playSuccess();
+      setStatus('mailto');
+      addToast('Opening default email client to deliver message.', 'info');
+      window.location.href = mailtoUrl;
+      return;
+    }
+
+    setStatus('sending');
+    setSubmitError('');
+    try {
+      const payload = {
+        name: form.name,
+        email: form.email,
+        subject: form.subject || `Portfolio inquiry from ${form.name}`,
+        message: form.message,
+        _gotcha: form._gotcha,
+      };
+      if (content.contactFormAccessKey?.trim()) {
+        payload.access_key = content.contactFormAccessKey.trim();
+        payload.botcheck = Boolean(form._gotcha);
+      }
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || errBody.message || `Server responded ${res.status}`);
+      }
+
+      labAudio.playSuccess();
+      setStatus('sent');
+      addToast('Message delivered successfully.', 'success');
+    } catch (err) {
+      setStatus('error');
+      setSubmitError(err?.message || 'Unable to send message right now.');
+      addToast('Could not submit form automatically; email fallback available.', 'error');
+    }
   };
 
   const handleCopyEmail = () => {
@@ -115,37 +168,63 @@ export function ContactAndFooter() {
             </div>
 
             <div className="lg:col-span-7">
-              {submitted ? (
+              {status === 'sent' || status === 'mailto' ? (
                 <div className="lab-card rounded-lg p-8 text-center space-y-4">
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md border border-accent bg-accent/10 text-accent">
-                    <Send className="h-5 w-5" strokeWidth={1.5} />
+                    <Check className="h-5 w-5" strokeWidth={1.5} />
                   </div>
-                  <h4 className="font-display text-2xl font-semibold text-ink">Draft Prepared</h4>
+                  <h4 className="font-display text-2xl font-semibold text-ink">
+                    {status === 'sent' ? 'Message Sent' : 'Email Client Opened'}
+                  </h4>
                   <p className="text-sm text-muted max-w-md mx-auto">
-                    Thank you, <span className="text-ink font-medium">{form.name}</span>. Open your mail client below or write to{' '}
-                    <code className="text-accent">{content.contactEmail}</code>.
+                    {status === 'sent' ? (
+                      <>
+                        Thank you, <span className="text-ink font-medium">{form.name}</span>. Your message has been delivered to{' '}
+                        <code className="text-accent">{content.contactEmail}</code>.
+                      </>
+                    ) : (
+                      <>
+                        Thank you, <span className="text-ink font-medium">{form.name}</span>. If your mail app did not open automatically, click below or email{' '}
+                        <code className="text-accent">{content.contactEmail}</code>.
+                      </>
+                    )}
                   </p>
                   <div className="flex flex-wrap justify-center gap-3 pt-2">
-                    <a
-                      href={`mailto:${content.contactEmail}?subject=${encodeURIComponent(form.subject || `Inquiry from ${form.name}`)}&body=${encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`)}`}
-                      className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2 font-mono text-xs font-medium text-accent-ink"
-                    >
-                      Open Email Client
-                    </a>
+                    {status === 'mailto' && (
+                      <a
+                        href={mailtoUrl}
+                        className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2 font-mono text-xs font-medium text-accent-ink"
+                      >
+                        Open Email Client
+                      </a>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
-                        setSubmitted(false);
-                        setForm({ name: '', email: '', subject: '', message: '' });
+                        setStatus('idle');
+                        setSubmitError('');
+                        setForm({ name: '', email: '', subject: '', message: '', _gotcha: '' });
                       }}
-                      className="rounded-md border border-[color:var(--border-strong)] bg-surface px-5 py-2 font-mono text-xs text-ink"
+                      className="rounded-md border border-[color:var(--border-strong)] bg-surface px-5 py-2 font-mono text-xs text-ink hover:border-accent"
                     >
-                      Reset Form
+                      Send Another Message
                     </button>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="lab-card rounded-lg p-6 space-y-4">
+                  {/* Honeypot anti-spam field */}
+                  <input
+                    type="text"
+                    name="_gotcha"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    value={form._gotcha}
+                    onChange={(e) => setForm((f) => ({ ...f, _gotcha: e.target.value }))}
+                    className="hidden"
+                  />
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {[
                       { id: 'name', label: 'Name', type: 'text' },
@@ -194,12 +273,28 @@ export function ContactAndFooter() {
                     {errors.message && <p className="font-mono text-[11px] text-[color:var(--status-err)]">{errors.message}</p>}
                   </div>
 
+                  {status === 'error' && (
+                    <div
+                      role="alert"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[color:var(--status-err)]/40 bg-surface-alt px-3.5 py-2.5 text-xs"
+                    >
+                      <span className="inline-flex items-center gap-2 text-[color:var(--status-err)]">
+                        <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                        {submitError}
+                      </span>
+                      <a href={mailtoUrl} className="font-mono text-accent editorial-link">
+                        Send via Email Instead
+                      </a>
+                    </div>
+                  )}
+
                   <MagneticButton
                     type="submit"
-                    className="inline-flex items-center gap-2 rounded-md bg-accent px-6 py-2.5 font-mono text-xs font-medium text-accent-ink hover:opacity-90"
+                    disabled={status === 'sending'}
+                    className="inline-flex items-center gap-2 rounded-md bg-accent px-6 py-2.5 font-mono text-xs font-medium text-accent-ink hover:opacity-90 disabled:opacity-60"
                   >
                     <Send className="h-3.5 w-3.5" strokeWidth={1.5} />
-                    Prepare Message
+                    {status === 'sending' ? 'Sending...' : endpoint ? 'Send Message' : 'Send via Email'}
                   </MagneticButton>
                 </form>
               )}

@@ -1,10 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, Code2, Cpu, Download, Github, Linkedin, Mail, Radio, Sparkles } from 'lucide-react';
 import { content } from '../../data/content';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { MagneticButton } from '../ui/MotionPrimitives';
-import { HeroThreePillarScene } from '../three/HeroThreePillarScene';
+
+const HeroThreePillarScene = lazy(() =>
+  import('../three/HeroThreePillarScene').then((m) => ({ default: m.HeroThreePillarScene }))
+);
 
 const SOCIAL_ICONS = {
   linkedin: Linkedin,
@@ -15,8 +18,13 @@ const SOCIAL_ICONS = {
 export function HeroSection() {
   const { scrollToSection, selectPillar, addToast } = usePortfolio();
   const [roleIndex, setRoleIndex] = useState(0);
-  const [typedText, setTypedText] = useState('');
+  const [typedText, setTypedText] = useState(content.typingRoles[0]);
   const [deleting, setDeleting] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const roles = content.typingRoles;
@@ -31,7 +39,7 @@ export function HeroSection() {
     if (!deleting && typedText.length < target.length) {
       timeout = setTimeout(() => setTypedText(target.slice(0, typedText.length + 1)), 32);
     } else if (!deleting && typedText.length === target.length) {
-      timeout = setTimeout(() => setDeleting(true), 2600);
+      timeout = setTimeout(() => setDeleting(true), 2800);
     } else if (deleting && typedText.length > 0) {
       timeout = setTimeout(() => setTypedText(target.slice(0, typedText.length - 1)), 16);
     } else {
@@ -103,25 +111,25 @@ export function HeroSection() {
             })}
           </div>
 
-          {/* Clear Visual Hierarchy: One Primary CTA + Quiet Secondary Actions */}
+          {/* Clear Visual Hierarchy: Resume Primary CTA + Research Secondary */}
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <MagneticButton
-              onClick={() => scrollToSection('research')}
-              className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2.5 font-mono text-xs sm:text-sm font-semibold text-accent-ink hover:opacity-90"
-            >
-              View Research
-              <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
-            </MagneticButton>
-
             <MagneticButton
               as="a"
               href={content.resumeUrl}
               download="Tejas_Vilas_Kondhalkar_Resume.pdf"
-              onClick={() => addToast('Downloading updated TejasResume_cs.pdf', 'success')}
+              onClick={() => addToast('Downloading TejasResume_cs.pdf', 'success')}
+              className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2.5 font-mono text-xs sm:text-sm font-semibold text-accent-ink hover:opacity-90"
+            >
+              <Download className="h-4 w-4" strokeWidth={1.5} />
+              Download Resume
+            </MagneticButton>
+
+            <MagneticButton
+              onClick={() => scrollToSection('research')}
               className="inline-flex items-center gap-2 rounded-md border border-[color:var(--border-strong)] bg-surface px-4 py-2.5 font-mono text-xs sm:text-sm font-medium text-ink hover:border-accent hover:text-accent"
             >
-              <Download className="h-4 w-4 text-accent" strokeWidth={1.5} />
-              Download Resume
+              View Research
+              <ArrowUpRight className="h-4 w-4 text-accent" strokeWidth={1.5} />
             </MagneticButton>
 
             <button
@@ -154,9 +162,24 @@ export function HeroSection() {
           </div>
         </motion.div>
 
-        {/* Right: 5-col Restrained 3D Apparatus */}
+        {/* Right: 5-col Restrained 3D Apparatus (Client Lazy-Loaded inside Suspense) */}
         <div className="lg:col-span-5">
-          <HeroThreePillarScene />
+          {(() => {
+            const heroFallback = (
+              <div className="lab-card rounded-lg h-[380px] sm:h-[430px] flex flex-col items-center justify-center bg-surface-alt p-6 text-center">
+                <p className="font-mono text-xs uppercase tracking-widest text-accent">Fig. 1 // Apparatus</p>
+                <p className="mt-2 font-display text-lg font-semibold text-ink">RF–VLC · MOSFET · ML Switch</p>
+                <p className="mt-1 font-mono text-[11px] text-muted">Coupled 3D hybrid RF–VLC &amp; semiconductor simulation workbench</p>
+              </div>
+            );
+            return mounted ? (
+              <Suspense fallback={heroFallback}>
+                <HeroThreePillarScene />
+              </Suspense>
+            ) : (
+              heroFallback
+            );
+          })()}
         </div>
       </div>
 

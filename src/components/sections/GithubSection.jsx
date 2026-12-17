@@ -1,34 +1,98 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ExternalLink, GitBranch, Github } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ExternalLink, GitBranch, Github, Star } from 'lucide-react';
 import { content } from '../../data/content';
 import { SectionHeader } from '../ui/MotionPrimitives';
 
 export function GithubSection() {
   const [ghUser, setGhUser] = useState(null);
+  const [repos, setRepos] = useState(content.githubActivity.pinnedRepos);
+  const [usingLiveRepos, setUsingLiveRepos] = useState(false);
+  const [liveCountFallback, setLiveCountFallback] = useState(null);
 
   useEffect(() => {
+    const cacheKey = `tvk-gh-${content.githubActivity.username}`;
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && Date.now() - parsed.ts < 600000) {
+          if (parsed.user) setGhUser(parsed.user);
+          if (parsed.repos?.length) {
+            setRepos(parsed.repos);
+            setUsingLiveRepos(true);
+            setLiveCountFallback(parsed.totalPublic ?? parsed.repos.length);
+          }
+          return undefined;
+        }
+      }
+    } catch {
+      // ignore storage access issues
+    }
+
     const controller = new AbortController();
-    fetch(`https://api.github.com/users/${content.githubActivity.username}`, {
-      signal: controller.signal,
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && typeof data.public_repos === 'number') setGhUser(data);
+    const userUrl = `https://api.github.com/users/${content.githubActivity.username}`;
+    const reposUrl = `https://api.github.com/users/${content.githubActivity.username}/repos?sort=pushed&per_page=100`;
+
+    Promise.all([
+      fetch(userUrl, { signal: controller.signal }).then((r) => (r.ok ? r.json() : null)),
+      fetch(reposUrl, { signal: controller.signal }).then((r) => (r.ok ? r.json() : null)),
+    ])
+      .then(([userData, repoList]) => {
+        if (userData && typeof userData.public_repos === 'number') {
+          setGhUser(userData);
+        }
+        let formattedTop = null;
+        if (Array.isArray(repoList) && repoList.length > 0) {
+          setLiveCountFallback(repoList.length);
+          const topLive = repoList
+            .filter((r) => !r.fork && r.name !== content.githubActivity.username)
+            .sort((a, b) => {
+              const starDiff = (b.stargazers_count || 0) - (a.stargazers_count || 0);
+              if (starDiff !== 0) return starDiff;
+              const descA = a.description?.trim() ? 1 : 0;
+              const descB = b.description?.trim() ? 1 : 0;
+              if (descB !== descA) return descB - descA;
+              return new Date(b.pushed_at) - new Date(a.pushed_at);
+            })
+            .slice(0, 9)
+            .map((r) => ({
+              name: r.name,
+              description: r.description || '',
+              language: r.language || '',
+              stars: r.stargazers_count || 0,
+              url: r.html_url,
+            }));
+
+          if (topLive.length > 0) {
+            formattedTop = topLive;
+            setRepos(topLive);
+            setUsingLiveRepos(true);
+          }
+        }
+        try {
+          if (userData || formattedTop) {
+            sessionStorage.setItem(
+              cacheKey,
+              JSON.stringify({
+                ts: Date.now(),
+                user: userData ? { public_repos: userData.public_repos, followers: userData.followers } : null,
+                repos: formattedTop,
+                totalPublic: Array.isArray(repoList) ? repoList.length : null,
+              })
+            );
+          }
+        } catch {
+          // ignore storage quota errors
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        // Graceful fallback to pinnedRepos already loaded in state
+      });
+
     return () => controller.abort();
   }, []);
 
-  const cells = useMemo(() => {
-    const list = [];
-    for (let w = 0; w < 26; w += 1) {
-      for (let d = 0; d < 7; d += 1) {
-        const seed = (w * 7 + d * 13 + (w % 3) * 5) % 11;
-        list.push(seed < 3 ? 0 : seed < 6 ? 1 : seed < 8 ? 2 : seed < 10 ? 3 : 4);
-      }
-    }
-    return list;
-  }, []);
+  const publicRepoCount = ghUser?.public_repos ?? liveCountFallback;
 
   return (
     <section id="github" className="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
@@ -41,7 +105,7 @@ export function GithubSection() {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 lab-card rounded-lg p-5 space-y-5">
+          <div className="lg:col-span-4 lab-card rounded-lg p-6 space-y-4">
             <div className="flex items-center justify-between gap-2 border-b border-[color:var(--border)] pb-3">
               <a
                 href={content.githubActivity.profileUrl}
@@ -53,51 +117,43 @@ export function GithubSection() {
                 @{content.githubActivity.username}
                 <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
               </a>
-              <span className="rounded-sm border border-[color:var(--border)] bg-surface-alt px-2 py-0.5 font-mono text-[10px] text-accent">
-                {ghUser ? `${ghUser.public_repos} Public Repos` : 'Snapshot View'}
+              <span className="rounded-sm border border-[color:var(--border)] bg-surface-alt px-2.5 py-0.5 font-mono text-[10px] text-accent">
+                {usingLiveRepos ? 'Live API' : 'Pinned Fallback'}
               </span>
             </div>
 
-            <div className="rounded-md border border-[color:var(--border)] bg-surface-alt/50 p-3 overflow-x-auto">
-              <div className="grid grid-flow-col grid-rows-7 gap-1 min-w-[320px]">
-                {cells.map((lvl, idx) => (
-                  <span
-                    key={idx}
-                    className="h-3 w-3 rounded-[2px] border border-[color:var(--border)]"
-                    style={{
-                      backgroundColor:
-                        lvl === 0
-                          ? 'transparent'
-                          : `rgba(var(--accent-rgb), ${lvl === 1 ? 0.2 : lvl === 2 ? 0.42 : lvl === 3 ? 0.68 : 0.95})`,
-                    }}
-                  />
-                ))}
-              </div>
-              <p className="mt-2 font-mono text-[10px] text-muted">Representative 26-week activity snapshot</p>
-            </div>
-
-            <div className="space-y-2">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                Stack Language Share (Illustrative)
-              </p>
-              <div className="space-y-1.5 font-mono text-xs">
-                {content.githubActivity.languageBreakdown.map((lang) => (
-                  <div key={lang.name} className="space-y-1">
-                    <div className="flex justify-between text-[11px]">
-                      <span className="text-ink">{lang.name}</span>
-                      <span className="text-muted">{lang.pct}%</span>
-                    </div>
-                    <div className="h-1.5 w-full rounded-sm bg-surface-alt overflow-hidden">
-                      <div className="h-full bg-accent" style={{ width: `${lang.pct}%`, opacity: 0.4 + lang.pct / 80 }} />
-                    </div>
+            {publicRepoCount !== null ? (
+              <div className="grid grid-cols-2 gap-3 font-mono">
+                <div className="rounded-md border border-[color:var(--border)] bg-surface-alt p-3.5">
+                  <p className="text-[10px] uppercase tracking-wider text-muted">Public Repos</p>
+                  <p className="mt-1 font-display text-2xl font-semibold text-accent">{publicRepoCount}</p>
+                </div>
+                {typeof ghUser?.followers === 'number' && (
+                  <div className="rounded-md border border-[color:var(--border)] bg-surface-alt p-3.5">
+                    <p className="text-[10px] uppercase tracking-wider text-muted">Followers</p>
+                    <p className="mt-1 font-display text-2xl font-semibold text-ink">{ghUser.followers}</p>
                   </div>
-                ))}
+                )}
               </div>
-            </div>
+            ) : (
+              <p className="text-xs text-muted leading-relaxed">
+                Showing verified pinned repositories from <code className="text-accent">@{content.githubActivity.username}</code>. Live counts load directly from GitHub when reachable.
+              </p>
+            )}
+
+            <a
+              href={content.githubActivity.profileUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-1.5 font-mono text-xs text-accent editorial-link"
+            >
+              Browse All Repositories on GitHub
+              <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
+            </a>
           </div>
 
-          <div className="lg:col-span-7 lab-card rounded-lg divide-y divide-[color:var(--border)]">
-            {content.githubActivity.pinnedRepos.map((repo) => (
+          <div className="lg:col-span-8 lab-card rounded-lg divide-y divide-[color:var(--border)]">
+            {repos.map((repo) => (
               <div key={repo.name} className="p-4 flex flex-wrap items-start justify-between gap-2 hover:bg-surface-alt/40 transition-colors">
                 <div className="min-w-0 flex-1">
                   <a
@@ -110,11 +166,21 @@ export function GithubSection() {
                     <span className="truncate">{repo.name}</span>
                     <ExternalLink className="h-3 w-3 text-muted shrink-0" strokeWidth={1.5} />
                   </a>
-                  <p className="mt-1 text-xs text-muted leading-relaxed">{repo.description}</p>
+                  {repo.description && <p className="mt-1 text-xs text-muted leading-relaxed">{repo.description}</p>}
                 </div>
-                <span className="shrink-0 rounded-sm border border-[color:var(--border)] bg-surface-alt px-2.5 py-0.5 font-mono text-[10px] text-accent">
-                  {repo.language}
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  {typeof repo.stars === 'number' && repo.stars > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-sm border border-[color:var(--border)] bg-surface-alt px-2 py-0.5 font-mono text-[10px] text-ink">
+                      <Star className="h-2.5 w-2.5 text-accent" strokeWidth={1.5} />
+                      {repo.stars}
+                    </span>
+                  )}
+                  {repo.language && (
+                    <span className="rounded-sm border border-[color:var(--border)] bg-surface-alt px-2.5 py-0.5 font-mono text-[10px] text-accent">
+                      {repo.language}
+                    </span>
+                  )}
+                </div>
               </div>
             ))}
           </div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -14,7 +14,6 @@ import { ResearchSection } from './components/sections/ResearchSection';
 import { ExperienceSection } from './components/sections/ExperienceSection';
 import { ProjectsSection } from './components/sections/ProjectsSection';
 import { SkillsSection } from './components/sections/SkillsSection';
-import { LabSection } from './components/sections/LabSection';
 import { AchievementsSection } from './components/sections/AchievementsSection';
 import { GithubSection } from './components/sections/GithubSection';
 import { EducationSection } from './components/sections/EducationSection';
@@ -24,6 +23,10 @@ import { AskTejasChat } from './components/utility/AskTejasChat';
 import { CommandPalette } from './components/utility/CommandPalette';
 import { KeyboardShortcutsModal } from './components/utility/KeyboardShortcutsModal';
 import { NotFoundView } from './components/utility/NotFoundView';
+
+const LabSection = lazy(() =>
+  import('./components/sections/LabSection').then((m) => ({ default: m.LabSection }))
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -53,6 +56,12 @@ function PortfolioShell() {
     setShortcutsOpen,
     scrollToSection,
   } = usePortfolio();
+
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const [is404, setIs404] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -162,7 +171,26 @@ function PortfolioShell() {
             <ExperienceSection />
             <ProjectsSection />
             <SkillsSection />
-            <LabSection />
+            {(() => {
+              const labFallback = (
+                <section id="lab" className="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8 notebook-grid border-y border-[color:var(--border)]">
+                  <div className="mx-auto max-w-7xl lab-card rounded-lg p-6">
+                    <p className="font-mono text-xs uppercase tracking-widest text-accent">07 // The Lab</p>
+                    <h2 className="mt-1 font-display text-2xl font-semibold text-ink">Three-Pillar Browser Workbench</h2>
+                    <p className="mt-1 text-sm text-muted">
+                      Interactive RF/VLC &amp; modulation analyzer, MOSFET/CMOS physics explorer, and regression workbench.
+                    </p>
+                  </div>
+                </section>
+              );
+              return mounted ? (
+                <Suspense fallback={labFallback}>
+                  <LabSection />
+                </Suspense>
+              ) : (
+                labFallback
+              );
+            })()}
             <AchievementsSection />
             <GithubSection />
             <EducationSection />

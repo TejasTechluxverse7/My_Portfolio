@@ -1,11 +1,18 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Cpu, Radio, Sparkles } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { SectionHeader } from '../ui/MotionPrimitives';
-import { WirelessLab } from '../lab/WirelessLab';
-import { SemiconductorLab } from '../lab/SemiconductorLab';
-import { AiMlLab } from '../lab/AiMlLab';
 import { labAudio } from '../../utils/sound';
+
+const WirelessLab = lazy(() =>
+  import('../lab/WirelessLab').then((m) => ({ default: m.WirelessLab }))
+);
+const SemiconductorLab = lazy(() =>
+  import('../lab/SemiconductorLab').then((m) => ({ default: m.SemiconductorLab }))
+);
+const AiMlLab = lazy(() =>
+  import('../lab/AiMlLab').then((m) => ({ default: m.AiMlLab }))
+);
 
 const LAB_TABS = [
   { id: 'wireless', label: '01 · Wireless & V2X', icon: Radio },
@@ -54,9 +61,17 @@ export function LabSection() {
             })}
           </div>
 
-          {activeLabTab === 'wireless' && <WirelessLab />}
-          {activeLabTab === 'semiconductors' && <SemiconductorLab />}
-          {activeLabTab === 'ai-ml' && <AiMlLab />}
+          <Suspense
+            fallback={
+              <div className="rounded-md border border-[color:var(--border)] bg-surface-alt p-8 text-center font-mono text-xs text-muted">
+                Loading browser workbench instrument...
+              </div>
+            }
+          >
+            {activeLabTab === 'wireless' && <WirelessLab />}
+            {activeLabTab === 'semiconductors' && <SemiconductorLab />}
+            {activeLabTab === 'ai-ml' && <AiMlLab />}
+          </Suspense>
         </div>
       </div>
     </section>

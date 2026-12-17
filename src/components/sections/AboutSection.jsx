@@ -1,9 +1,13 @@
 import React from 'react';
-import { Camera, Compass, GraduationCap, MapPin } from 'lucide-react';
+import { Compass, GraduationCap, MapPin } from 'lucide-react';
 import { content } from '../../data/content';
 import { FigureCaption, SectionHeader } from '../ui/MotionPrimitives';
 
 export function AboutSection() {
+  const exploringItems = (content.bio.currentlyExploring || []).filter(
+    (item) => item?.text && !item.text.trim().startsWith('[')
+  );
+
   return (
     <section id="about" className="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
@@ -29,19 +33,16 @@ export function AboutSection() {
                     />
                   ) : (
                     <>
-                      <div className="flex h-20 w-20 items-center justify-center rounded-md border border-dashed border-[color:var(--border-strong)] bg-surface mb-3">
-                        <span className="font-display text-2xl font-semibold text-accent">{content.monogram}</span>
+                      <div className="flex h-24 w-24 items-center justify-center rounded-md border border-[color:var(--border-strong)] bg-surface mb-4 shadow-paper">
+                        <span className="font-display text-3xl font-semibold tracking-tight text-accent">
+                          {content.monogram}
+                        </span>
                       </div>
-                      <p className="font-mono text-xs uppercase tracking-widest text-ink font-medium">
-                        [Add Photo — Tejas Vilas Kondhalkar]
+                      <p className="font-display text-lg font-semibold text-ink">{content.name}</p>
+                      <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-accent">
+                        {content.degree}
                       </p>
-                      <p className="mt-1 text-xs text-muted max-w-xs">
-                        Set <code className="text-accent">profileImage</code> in <code className="text-accent">src/data/content.js</code>.
-                      </p>
-                      <span className="mt-3 inline-flex items-center gap-1.5 rounded-sm border border-[color:var(--border)] bg-surface px-2.5 py-1 font-mono text-[10px] text-muted">
-                        <Camera className="h-3 w-3 text-accent" strokeWidth={1.5} />
-                        Portrait Slot
-                      </span>
+                      <p className="mt-0.5 font-mono text-[11px] text-muted">{content.minor}</p>
                     </>
                   )}
                 </div>
@@ -60,26 +61,27 @@ export function AboutSection() {
               <FigureCaption fig="Note" text="Faculty of Technology, University of Delhi · Class of 2027." />
             </figure>
 
-            {/* Currently Exploring Notebook Log */}
-            <div className="lab-card rounded-lg p-5 space-y-3">
-              <div className="flex items-center justify-between border-b border-[color:var(--border)] pb-2.5">
-                <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-accent font-medium">
-                  <Compass className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  Currently Exploring
-                </span>
-                <span className="font-mono text-[10px] text-muted">content.js</span>
+            {/* Currently Exploring Notebook Log (hidden when all rows start with "[") */}
+            {exploringItems.length > 0 && (
+              <div className="lab-card rounded-lg p-5 space-y-3">
+                <div className="flex items-center justify-between border-b border-[color:var(--border)] pb-2.5">
+                  <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-accent font-medium">
+                    <Compass className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    Currently Exploring
+                  </span>
+                </div>
+                <div className="divide-y divide-[color:var(--border)]">
+                  {exploringItems.map((item) => (
+                    <div key={item.slot} className="py-2.5 first:pt-1 last:pb-0">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-accent block">
+                        {item.slot}
+                      </span>
+                      <p className="text-xs text-ink mt-0.5 leading-relaxed">{item.text}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="divide-y divide-[color:var(--border)]">
-                {content.bio.currentlyExploring.map((item) => (
-                  <div key={item.slot} className="py-2.5 first:pt-1 last:pb-0">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-accent block">
-                      {item.slot}
-                    </span>
-                    <p className="text-xs text-ink mt-0.5 leading-relaxed">{item.text}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Right 7 cols: Research Narrative + Structured Specification Ledger */}

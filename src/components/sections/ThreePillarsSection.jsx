@@ -17,7 +17,7 @@ const LINE_STYLE_CLASS = {
 };
 
 export function ThreePillarsSection() {
-  const { activePillar, selectPillar, setSelectedProjectId, scrollToSection } = usePortfolio();
+  const { activePillar, selectPillar, setSelectedProjectId, scrollToSection, jumpToLabTool } = usePortfolio();
   const [selectedTab, setSelectedTab] = useState('AI-ML');
 
   const activeData = content.pillars.find((p) => p.id === selectedTab) || content.pillars[0];
@@ -156,9 +156,27 @@ export function ThreePillarsSection() {
 
             {/* Related Projects */}
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-muted mb-2.5">
-                Related Repositories ({relatedProjects.length})
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                  Related Case Studies ({relatedProjects.length})
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    jumpToLabTool(
+                      activeData.id === 'Semiconductors'
+                        ? 'semiconductors'
+                        : activeData.id === 'Wireless'
+                          ? 'wireless'
+                          : 'ai-ml'
+                    )
+                  }
+                  className="inline-flex items-center gap-1 font-mono text-[11px] text-accent editorial-link"
+                >
+                  Open {activeData.shortTitle} Lab
+                  <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} />
+                </button>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {relatedProjects.map((p) => (
                   <button

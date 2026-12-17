@@ -47,7 +47,7 @@ export function AskTejasChat() {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: `Rule-based index grounded in content.js. Ask about Tejas's three pillars, IEEE/Elsevier papers, internships, or GitHub repositories.`,
+      text: `Ask about Tejas's three pillars, IEEE/Elsevier papers, internships, or GitHub repositories.`,
     },
   ]);
 
@@ -74,7 +74,7 @@ export function AskTejasChat() {
             <div className="flex items-center justify-between border-b border-[color:var(--border)] bg-surface-alt px-4 py-3">
               <div>
                 <p className="font-display text-sm font-semibold text-ink">Ask Tejas</p>
-                <p className="font-mono text-[10px] text-accent">Indexed from content.js</p>
+                <p className="font-mono text-[10px] text-accent">Research &amp; Portfolio Index</p>
               </div>
               <button
                 type="button"

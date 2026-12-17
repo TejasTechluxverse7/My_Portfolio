@@ -31,8 +31,10 @@ function applyThemeToDom(next) {
 }
 
 export function PortfolioProvider({ children }) {
-  // Light theme is strictly default on first visit regardless of OS setting; Dark is opt-in.
-  const [theme, setThemeState] = useState(readSavedTheme);
+  // Initialize as 'light' to match SSR HTML for zero hydration mismatch;
+  // pre-paint <script> in index.html already applies saved dark theme to <html data-theme> before paint,
+  // and useEffect below syncs React state to localStorage immediately on mount.
+  const [theme, setThemeState] = useState('light');
   const [activePillar, setActivePillarState] = useState('All'); // All | AI-ML | Wireless | Semiconductors
   const [graphicsPref, setGraphicsPref] = useState('auto');
   const graphics = useGraphicsMode(graphicsPref);
@@ -47,6 +49,17 @@ export function PortfolioProvider({ children }) {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [toasts, setToasts] = useState([]);
+
+  useEffect(() => {
+    const saved = readSavedTheme();
+    if (saved !== theme) {
+      setThemeState(saved);
+    } else {
+      applyThemeToDom(theme);
+    }
+    // Only sync saved localStorage theme once on client mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     applyThemeToDom(theme);

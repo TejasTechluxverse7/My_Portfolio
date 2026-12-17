@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ExternalLink, Github, Grid, Layers, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Cpu, Database, ExternalLink, Github, Grid, Layers, SlidersHorizontal, X } from 'lucide-react';
 import { content } from '../../data/content';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { useThemeTokens } from '../../hooks/useThemeTokens';
 import { SectionHeader } from '../ui/MotionPrimitives';
 import { labAudio } from '../../utils/sound';
 
-const FILTERS = ['All', 'AI-ML', 'Wireless', 'Semiconductors'];
+const FILTERS = ['All', 'AI-ML', 'Wireless', 'Semiconductors', 'Web / Tools'];
+
+const hasRealUrl = (url) => Boolean(url && !url.trim().startsWith('['));
 
 function ProjectDiagramThumb({ project }) {
   const tokens = useThemeTokens();
@@ -94,14 +96,27 @@ function BeforeAfterComparison({ data }) {
 }
 
 export function ProjectsSection() {
-  const { projectFilter, setProjectFilter, selectedProjectId, setSelectedProjectId } = usePortfolio();
+  const { projectFilter, setProjectFilter, selectedProjectId, setSelectedProjectId, jumpToLabTool } = usePortfolio();
   const [activeIndex, setActiveIndex] = useState(0);
   const [viewMode, setViewMode] = useState('editorial'); // editorial (asymmetric 12-col) | coverflow
+  const [showMore, setShowMore] = useState(false);
 
-  const filtered = useMemo(() => {
+  const filteredAll = useMemo(() => {
     if (projectFilter === 'All') return content.projects;
     return content.projects.filter((p) => p.categories.includes(projectFilter));
   }, [projectFilter]);
+
+  const hiddenMoreProjects = useMemo(
+    () => (projectFilter === 'All' ? filteredAll.filter((p) => !p.featured) : []),
+    [projectFilter, filteredAll]
+  );
+
+  const filtered = useMemo(() => {
+    if (projectFilter === 'All' && !showMore) {
+      return filteredAll.filter((p) => p.featured);
+    }
+    return filteredAll;
+  }, [projectFilter, filteredAll, showMore]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -134,8 +149,8 @@ export function ProjectsSection() {
             <SectionHeader
               index="05"
               eyebrow="Case-Study Index"
-              title="GitHub Builds & Technical Abstracts"
-              subtitle="Twelve repositories from github.com/TejasTechluxverse7 structured as concise technical case studies."
+              title="Builds, Research Systems & TCAD"
+              subtitle="Featured builds across hybrid RF–VLC, post-quantum V2X, Li-Fi/Wi-Fi, biomedical ML, vision safety, gas sensing, and ISWDP TCAD work."
             />
           </div>
 
@@ -194,7 +209,8 @@ export function ProjectsSection() {
         </div>
 
         {viewMode === 'editorial' ? (
-          /* Asymmetric 12-Col Mixed Card Sizes */
+          <>
+          {/* Asymmetric 12-Col Mixed Card Sizes */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
             {filtered.map((proj, idx) => {
               // Vary card spans intentionally: top 2 featured span 7 + 5, subsequent alternate 6/6 or 4/4/4
@@ -239,7 +255,7 @@ export function ProjectsSection() {
                   </div>
 
                   <div className="mt-5 pt-3 border-t border-[color:var(--border)] flex items-center justify-between font-mono text-xs">
-                    {proj.githubUrl !== '[Add link]' ? (
+                    {hasRealUrl(proj.githubUrl) ? (
                       <a
                         href={proj.githubUrl}
                         target="_blank"
@@ -251,7 +267,7 @@ export function ProjectsSection() {
                         GitHub
                       </a>
                     ) : (
-                      <span className="text-muted">[Add link]</span>
+                      <span />
                     )}
                     <span className="inline-flex items-center gap-1 text-accent font-medium">
                       Abstract
@@ -262,6 +278,56 @@ export function ProjectsSection() {
               );
             })}
           </div>
+
+          {projectFilter === 'All' && hiddenMoreProjects.length > 0 && (
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  labAudio.playClick(640);
+                  setShowMore((v) => !v);
+                }}
+                className="inline-flex items-center gap-2 rounded-md border border-[color:var(--border-strong)] bg-surface px-5 py-2.5 font-mono text-xs font-medium text-ink hover:border-accent hover:text-accent transition-colors"
+              >
+                {showMore ? (
+                  <>
+                    <ChevronUp className="h-3.5 w-3.5 text-accent" strokeWidth={1.5} />
+                    Show top 6 featured only
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="h-3.5 w-3.5 text-accent" strokeWidth={1.5} />
+                    More projects ({hiddenMoreProjects.length})
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
+          {projectFilter === 'Semiconductors' && (
+            <div className="mt-6 lab-card rounded-lg p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 bg-surface-alt/50">
+              <div className="flex items-start gap-3">
+                <Cpu className="h-5 w-5 text-accent shrink-0 mt-0.5" strokeWidth={1.5} />
+                <div>
+                  <p className="font-mono text-xs font-semibold text-ink">
+                    Interactive Semiconductor &amp; TCAD Browser Workbench
+                  </p>
+                  <p className="text-xs text-muted mt-0.5">
+                    Explore the analytical MOSFET I–V square-law curve tracer, PN-junction energy band diagram, and CMOS VTC curve live in The Lab.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => jumpToLabTool('semiconductors')}
+                className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 font-mono text-xs font-medium text-accent-ink hover:opacity-90"
+              >
+                Launch Semiconductor Lab
+                <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </button>
+            </div>
+          )}
+        </>
         ) : (
           /* 3D Coverflow View */
           <div className="relative">
@@ -299,7 +365,7 @@ export function ProjectsSection() {
                       <p className="text-xs sm:text-sm text-muted line-clamp-3">{proj.subtitle}</p>
                     </div>
                     <div className="mt-4 pt-3 border-t border-[color:var(--border)] flex items-center justify-between font-mono text-xs">
-                      <span className="text-muted">{proj.githubUrl !== '[Add link]' ? 'GitHub Linked' : '[Add link]'}</span>
+                      <span className="text-muted">{hasRealUrl(proj.githubUrl) ? 'GitHub Linked' : ''}</span>
                       <span className="text-accent font-medium">Read Abstract →</span>
                     </div>
                   </motion.article>
@@ -380,6 +446,22 @@ export function ProjectsSection() {
                 ))}
               </div>
 
+              {((activeProjectModal.dataSource && !activeProjectModal.dataSource.trim().startsWith('[')) ||
+                (activeProjectModal.datasetScope && !activeProjectModal.datasetScope.trim().startsWith('['))) && (
+                <div className="rounded-md border border-[color:var(--border)] bg-surface-alt p-4 space-y-1.5">
+                  <h4 className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-accent">
+                    <Database className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    Data Source &amp; Scope
+                  </h4>
+                  {activeProjectModal.dataSource && !activeProjectModal.dataSource.trim().startsWith('[') && (
+                    <p className="text-xs sm:text-sm text-ink/90 leading-relaxed">{activeProjectModal.dataSource}</p>
+                  )}
+                  {activeProjectModal.datasetScope && !activeProjectModal.datasetScope.trim().startsWith('[') && (
+                    <p className="font-mono text-xs text-muted">{activeProjectModal.datasetScope}</p>
+                  )}
+                </div>
+              )}
+
               {activeProjectModal.beforeAfter && <BeforeAfterComparison data={activeProjectModal.beforeAfter} />}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
@@ -412,19 +494,30 @@ export function ProjectsSection() {
                     </span>
                   ))}
                 </div>
-                {activeProjectModal.githubUrl !== '[Add link]' ? (
-                  <a
-                    href={activeProjectModal.githubUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 font-mono text-xs font-medium text-accent-ink"
-                  >
-                    <Github className="h-4 w-4" strokeWidth={1.5} />
-                    View on GitHub
-                  </a>
-                ) : (
-                  <span className="font-mono text-xs text-muted">GitHub: [Add link]</span>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {hasRealUrl(activeProjectModal.liveUrl) && (
+                    <a
+                      href={activeProjectModal.liveUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[color:var(--border-strong)] bg-surface px-4 py-2 font-mono text-xs font-medium text-ink hover:border-accent"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5 text-accent" strokeWidth={1.5} />
+                      Live Link
+                    </a>
+                  )}
+                  {hasRealUrl(activeProjectModal.githubUrl) && (
+                    <a
+                      href={activeProjectModal.githubUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 font-mono text-xs font-medium text-accent-ink"
+                    >
+                      <Github className="h-4 w-4" strokeWidth={1.5} />
+                      View on GitHub
+                    </a>
+                  )}
+                </div>
               </div>
             </motion.div>
           </motion.div>
