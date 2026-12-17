@@ -58,7 +58,7 @@ export function ResumeSection() {
                 <h4 className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Education</h4>
                 <p className="font-semibold text-ink">{content.degree}</p>
                 <p className="text-muted">
-                  {content.minor} · {content.university} (Expected {content.graduationYear}) · CGPA {content.cgpa}
+                  {content.minor} · {content.university} (Expected {content.graduationYear})
                 </p>
               </div>
               <div>

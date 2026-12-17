@@ -15,7 +15,7 @@ import { usePortfolio } from '../../context/PortfolioContext';
 import { SectionHeader } from '../ui/MotionPrimitives';
 import { labAudio } from '../../utils/sound';
 
-const FILTERS = ['All', 'AI-ML', 'Wireless', 'Semiconductors', 'Embedded'];
+const FILTERS = ['All', 'AI-ML', 'Wireless', 'Semiconductors'];
 
 function ProjectSchematicArt({ project }) {
   const accentCol = project.categories.includes('Semiconductors')
@@ -160,9 +160,9 @@ export function ProjectsSection() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <SectionHeader
             index="05"
-            eyebrow="Engineering Portfolio"
-            title="3D Coverflow Projects & Case Studies"
-            subtitle="Filter across AI-ML, Wireless, Semiconductors, and Embedded builds. Click any card for problem, approach, stack, results, and learnings."
+            eyebrow="GitHub Engineering Projects"
+            title="3D Coverflow & All GitHub Builds"
+            subtitle="All major repositories from github.com/TejasTechluxverse7 with short descriptions, pillar filters, and interactive case-study modals."
           />
 
           <div className="flex items-center gap-2 self-start md:self-end mb-2 shrink-0">

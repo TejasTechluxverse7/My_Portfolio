@@ -98,9 +98,9 @@ export function GithubSection() {
             </div>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-1 gap-3">
+          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-3">
             {content.githubActivity.pinnedRepos.map((repo) => (
-              <TiltCard key={repo.name} maxTilt={3} className="rounded-2xl glass-panel-glow p-4 sm:p-5">
+              <TiltCard key={repo.name} maxTilt={3} className="rounded-2xl glass-panel-glow p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <a

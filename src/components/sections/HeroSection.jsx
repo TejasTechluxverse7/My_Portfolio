@@ -69,7 +69,7 @@ export function HeroSection() {
 
           <div>
             <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] text-accent mb-2">
-              {content.university} · Class of {content.graduationYear} · CGPA {content.cgpa}
+              {content.university} · Class of {content.graduationYear}
             </p>
             <h1 className="font-display text-4xl sm:text-6xl xl:text-[64px] font-bold leading-[1.03] tracking-tight text-ink">
               {nameParts.map((word, idx) => (

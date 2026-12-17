@@ -12,7 +12,7 @@ export function EducationSection() {
           index="10"
           eyebrow="Academic Timeline"
           title="Education"
-          subtitle="Faculty of Technology, University of Delhi (CGPA 7.83/10) and Army Public School, PRTC Bengaluru."
+          subtitle="Faculty of Technology, University of Delhi and Army Public School, PRTC Bengaluru."
         />
 
         <div className="relative pl-8 space-y-6">

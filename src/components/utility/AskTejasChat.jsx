@@ -9,7 +9,7 @@ const SUGGESTED_PROMPTS = [
   'Summarize his three pillars',
   'Tell me about Smart V2V & IEEE DELCON',
   'Samsung TCAD & Indian Navy experience',
-  'What is his CGPA & contact email?',
+  'Show GitHub projects & contact email',
 ];
 
 function answerFromContent(query) {
@@ -43,11 +43,11 @@ function answerFromContent(query) {
     return content.skillGroups.map((g) => `• ${g.title}: ${g.items.map((i) => i.name).join(', ')}`).join('\n');
   }
 
-  if (q.includes('edu') || q.includes('cgpa') || q.includes('college') || q.includes('contact') || q.includes('email') || q.includes('resume')) {
-    return `${content.degree} (${content.minor}) at ${content.university}, expected ${content.graduationYear}, CGPA ${content.cgpa}. Contact: ${content.contactEmail} (LinkedIn & GitHub linked in header/footer).`;
+  if (q.includes('edu') || q.includes('college') || q.includes('contact') || q.includes('email') || q.includes('resume')) {
+    return `${content.degree} (${content.minor}) at ${content.university}, expected ${content.graduationYear}. Contact: ${content.contactEmail} · LinkedIn: ${content.linkedinUrl}`;
   }
 
-  return `${content.name} — "${content.tagline}" Final-year B.Tech ECE (AI/ML Minor, CGPA ${content.cgpa}) at ${content.university}. Ask about his 3 pillars, IEEE DELCON 2026 / Elsevier publications, internships, or projects!`;
+  return `${content.name} — "${content.tagline}" Final-year B.Tech ECE (AI/ML Minor) at ${content.university}. Ask about his 3 pillars, IEEE DELCON 2026 / Elsevier publications, internships, or GitHub projects!`;
 }
 
 export function AskTejasChat() {
@@ -170,7 +170,7 @@ export function AskTejasChat() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about AI/ML, VLC-RF, TCAD, CGPA..."
+                placeholder="Ask about AI/ML, VLC-RF, TCAD, GitHub..."
                 aria-label="Ask Tejas a question"
                 className="w-full bg-transparent text-xs text-ink placeholder:text-muted focus:outline-none"
               />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Code2, ExternalLink, Medal } from 'lucide-react';
+import { Award, Code2, ExternalLink, Linkedin, Medal } from 'lucide-react';
 import { content } from '../../data/content';
 import { SectionHeader } from '../ui/MotionPrimitives';
 
@@ -12,13 +12,26 @@ const PILLAR_BADGE = {
 export function AchievementsSection() {
   return (
     <section id="achievements" className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <SectionHeader
-          index="08"
-          eyebrow="Recognition & Credentials"
-          title="Achievements & Certifications Wall"
-          subtitle="Hackathon finality, international Olympiad honors, semiconductor fellowship, IEEE authorship, and 200+ DSA problems."
-        />
+      <div className="mx-auto max-w-7xl space-y-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <SectionHeader
+            index="08"
+            eyebrow="Recognition & Credentials"
+            title="Certificates & Achievements Wall"
+            subtitle="Fellowships, IEEE authorship, internships (Indian Navy, IIIT-Delhi, SkillCraft), hackathons, Olympiads, and 200+ DSA."
+          />
+
+          <a
+            href={content.linkedinUrl}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="mb-2 self-start md:self-end inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-mono text-xs font-semibold text-slate-950 shadow-glow-sm hover:brightness-110 transition-all shrink-0"
+          >
+            <Linkedin className="h-4 w-4" />
+            All Licenses &amp; Certs on LinkedIn
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {content.achievementsAndCerts.map((item) => {
@@ -50,7 +63,7 @@ export function AchievementsSection() {
                       rel="noreferrer noopener"
                       className="inline-flex items-center gap-1.5 font-mono text-xs text-accent hover:underline"
                     >
-                      View Profile / Proof
+                      {item.url.includes('linkedin.com') ? 'Verify on LinkedIn' : 'View Credential / Proof'}
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   ) : (

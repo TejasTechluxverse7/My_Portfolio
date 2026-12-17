@@ -54,7 +54,7 @@ export function AboutSection() {
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-ink">
                     <GraduationCap className="h-3.5 w-3.5 text-accent" />
-                    CGPA {content.cgpa}
+                    Class of {content.graduationYear}
                   </span>
                 </div>
               </TiltCard>

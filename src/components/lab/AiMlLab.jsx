@@ -50,7 +50,7 @@ export function AiMlLab() {
       cmd: 'welcome',
       lines: [
         `TVK Research Terminal — ${content.name}`,
-        `University of Delhi | CGPA ${content.cgpa} | Wireless · Silicon · Intelligence`,
+        `University of Delhi | Wireless · Silicon · Intelligence`,
         `Type 'help' or click a quick command chip.`,
       ],
     },
